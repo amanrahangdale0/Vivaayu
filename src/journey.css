@@ -1,0 +1,501 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.menu nav {
+  max-height: calc(100svh - 108px);
+  overflow: auto;
+}
+.menu nav button {
+  padding: 11px 14px;
+}
+.landscape .plates,
+.plate,
+.vista,
+.canopy,
+.glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.plate {
+  visibility: hidden;
+  background: linear-gradient(165deg, var(--sky), var(--light) 60%, var(--sky));
+  isolation: isolate;
+}
+.vista,
+.canopy {
+  transform-origin: 50% 58%;
+}
+.vista img,
+.canopy img {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.vista {
+  mask-image: linear-gradient(transparent 5%, black 36%);
+}
+.canopy {
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(black 21%, transparent 40%);
+}
+.glow {
+  background: radial-gradient(ellipse at center, #ffffeef7 2%, transparent 72%);
+}
+.simple {
+  position: absolute;
+  top: 42%;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: center;
+  opacity: 0;
+}
+.simple i {
+  width: min(51vw, 43vh);
+  aspect-ratio: 2;
+  background: url('/art/fantails.webp') center top / 100% auto no-repeat;
+  filter: drop-shadow(1px 7px 8px #44233e18);
+}
+.simple i + i {
+  background-position: center bottom;
+  margin: 23vh 0 0 -9vw;
+}
+.journey {
+  position: relative;
+}
+.stage {
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  margin-bottom: -100dvh;
+  perspective: 1100px;
+  overflow: clip;
+  z-index: 1;
+  pointer-events: none;
+}
+.stop {
+  height: 120svh;
+  pointer-events: none;
+}
+.stop:last-child {
+  height: 100dvh;
+}
+.moment {
+  visibility: hidden;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  color: var(--ink);
+  perspective: 950px;
+  pointer-events: none;
+}
+.moment:not([inert]) :is(a, button) {
+  pointer-events: auto;
+}
+.letter {
+  position: absolute;
+  width: 100%;
+  top: 26%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  translate: 0 -50%;
+  backface-visibility: hidden;
+}
+.letter h2 {
+  font-size: clamp(44px, min(14.6vw, 8.55svh), 102px);
+  margin: 1.2svh 0 0;
+  color: inherit;
+  line-height: 1.25;
+  text-shadow: 0 1px 13px #fff5e346;
+}
+.hindi {
+  font:
+    500 clamp(16px, min(4.85vw, 2.5svh), 28px)/1.5 'Noto Serif Devanagari',
+    serif;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hindi:before,
+.hindi:after {
+  content: '';
+  display: block;
+  height: 5px;
+  width: 5px;
+  transform: rotate(45deg);
+  background: var(--accent);
+}
+.rule {
+  height: clamp(14px, 2.2svh, 20px);
+  width: auto;
+  color: var(--accent, var(--gold));
+  margin: 0.2svh auto 1.6svh;
+}
+.letter time,
+.where,
+.when {
+  display: block;
+  font: 600 clamp(18px, min(5.5vw, 2.9svh), 30px)/1.2 var(--serif);
+  letter-spacing: 0.01em;
+}
+.where {
+  margin-top: 1svh;
+  font-size: clamp(16px, min(4.8vw, 2.38svh), 26px);
+}
+.letter .verse {
+  font-size: clamp(18px, min(5.5vw, 2.7svh), 28px);
+}
+.show-mandap .letter {
+  top: 23%;
+}
+.show-wedding .letter {
+  top: 28%;
+}
+.show-sangeet .letter {
+  text-shadow: 0 2px 8px #08113a;
+}
+.show-twirl .letter {
+  top: 26%;
+}
+.show-twirl .eyebrow {
+  color: #315166;
+}
+.show-flight .letter {
+  top: 20%;
+}
+.show-flight h2 {
+  font-size: clamp(44px, min(13vw, 7.6svh), 100px);
+}
+.show-flight .verse {
+  max-width: 96vw;
+}
+.advance {
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom), 2.8svh);
+  left: calc(50% - 22.5px);
+  box-shadow: 0 2px 16px #52273742;
+  border: 1px solid #fff9edbb;
+  background: #fffaf0ed;
+}
+.show-sangeet .advance {
+  color: #fff8dc;
+  background: #242350c7;
+}
+.show-venue .letter {
+  top: 38%;
+}
+.farewell {
+  width: min(94vw, 600px);
+  color: var(--wine);
+  font-size: clamp(14px, min(4vw, 2.1svh), 21px);
+}
+.farewell .eyebrow {
+  margin: 1.3svh 0 0.7svh;
+}
+.farewell h2 {
+  font: 600 clamp(33px, min(8.9vw, 5.45svh), 68px)/1.05 var(--serif);
+  margin: 0 0 1svh;
+}
+.when {
+  font-size: clamp(17px, min(5.3vw, 2.6svh), 27px);
+  margin-top: 0.7svh;
+}
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 2.5svh 0 2svh;
+}
+.links a {
+  padding: 0 clamp(12px, 4vw, 23px);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 40px;
+  border: 1px solid #9e485faa;
+  background: #fffaf1c9;
+  text-decoration: none;
+  font-size: clamp(13px, 3.4vw, 16px);
+  font-weight: 600;
+}
+.links a:first-child {
+  background: var(--wine);
+  color: #fff9eb;
+}
+.links svg {
+  width: 17px;
+}
+.farewell .rule {
+  margin: 0.4svh 0 1.3svh;
+}
+.thanks {
+  font: 600 clamp(17px, min(5.25vw, 2.5svh), 25px)/1.18 var(--serif);
+}
+.signature {
+  font: 400 clamp(32px, min(10.5vw, 5.45svh), 60px)/1.14 var(--script);
+  margin: 1.5svh 0 0;
+}
+.canopy img + img {
+  display: none;
+}
+.story-next {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin-top: 12px;
+  padding: 13px 18px;
+}
+#story {
+  padding-bottom: 3svh;
+}
+@media (max-aspect-ratio: 1.079/1) {
+  .art-wedding .vista {
+    mask-image: linear-gradient(transparent 34%, black 46%);
+  }
+  .art-sangeet .canopy {
+    mask-image: linear-gradient(black 11%, transparent 21%);
+  }
+  .art-sangeet .canopy img {
+    width: clamp(57%, calc(100% - 117px), 87%);
+    height: auto;
+    left: 50%;
+    translate: -50% 0;
+    mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent);
+  }
+  .show-venue .letter:before {
+    content: '';
+    position: absolute;
+    inset: -12% -5%;
+    background: radial-gradient(
+      ellipse farthest-side,
+      #fff4e8 20%,
+      #fff4e8a6 82%,
+      transparent
+    );
+    z-index: -1;
+  }
+  .farewell h2 {
+    font-size: clamp(26px, min(8.3vw, 5.45svh), 68px);
+  }
+}
+@media (min-aspect-ratio: 1.08/1) and (max-height: 620px) {
+  .show-venue .advance {
+    left: auto;
+    right: var(--edge);
+  }
+}
+@media (min-aspect-ratio: 7/10) and (orientation: portrait) {
+  .show-venue .advance {
+    left: auto;
+    right: var(--edge);
+  }
+}
+@media (max-aspect-ratio: 56/100) {
+  .vista img {
+    width: max(100%, min(51dvh, 110vw));
+    height: auto;
+    left: 50%;
+    translate: -50% 0;
+    bottom: 0;
+    top: auto;
+  }
+  .vista {
+    mask-image: linear-gradient(transparent 24%, black 49%);
+  }
+  .canopy img {
+    height: auto;
+  }
+  .canopy {
+    mask-image: linear-gradient(black 19%, transparent 35%);
+  }
+
+  .show-twirl .letter,
+  .show-sangeet .letter,
+  .show-baraat .letter,
+  .show-haldi .letter {
+    top: 28.5%;
+  }
+}
+@media (min-aspect-ratio: 62/100) and (max-aspect-ratio: 1.079/1) {
+  .vista img,
+  .canopy img {
+    width: min(100%, 62svh);
+    left: 50%;
+    translate: -50% 0;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      black 12% 88%,
+      transparent 100%
+    );
+  }
+  .show-venue .letter {
+    top: 34%;
+  }
+  .art-sangeet .canopy img {
+    width: min(68%, 60svh);
+  }
+}
+@media (min-aspect-ratio: 1.08/1) {
+  .plate {
+    background: radial-gradient(
+      ellipse at 26% 44%,
+      var(--light),
+      var(--sky) 65%
+    );
+  }
+  .vista {
+    mask-image: none;
+  }
+  .vista img {
+    width: min(62%, 135svh);
+    mask-image: linear-gradient(90deg, transparent, black 34%);
+    height: auto;
+    left: auto;
+    right: 0;
+    top: max(57%, 101% - 39.6vw);
+    translate: 0 -64%;
+  }
+  .art-baraat .vista img {
+    top: max(46%, 101% - 35.2vw);
+    translate: 0 -68%;
+  }
+  .art-twirl .vista img,
+  .art-mandap .vista img {
+    top: 59%;
+    translate: 0 -61%;
+  }
+  .canopy {
+    mask-image: linear-gradient(black 13%, transparent 36%);
+  }
+  .canopy img {
+    height: auto;
+    width: min(74%, 95svh);
+    mask-image: linear-gradient(90deg, black 10%, transparent 55%);
+  }
+  .art-sangeet .canopy img {
+    left: 5.8%;
+    mask-image: linear-gradient(90deg, transparent, black 9%, transparent 57%);
+  }
+  .art-sangeet .canopy img + img {
+    left: auto;
+    right: 5.8%;
+    mask-image: linear-gradient(90deg, transparent 43%, black 91%, transparent);
+  }
+  .canopy img + img {
+    display: block;
+    left: auto;
+    right: 0;
+    mask-image: linear-gradient(90deg, transparent 45%, black 90%);
+  }
+  .moment:not(.show-flight, .show-venue) .letter {
+    top: 51%;
+    width: 49%;
+    left: 0.9%;
+  }
+  .letter h2 {
+    font-size: min(7.25vw, 13.5svh);
+    margin-top: 2.15svh;
+  }
+  .hindi {
+    font-size: min(2.2vw, 4svh);
+  }
+  .letter time,
+  .where,
+  .letter .verse {
+    font-size: min(2.22vw, 4.1svh);
+  }
+  .letter .where {
+    font-size: min(1.97vw, 3.7svh);
+  }
+  .letter .rule {
+    margin: 1.3svh auto 2svh;
+  }
+  .show-flight .letter {
+    top: 23%;
+  }
+  .show-flight .letter h2 {
+    font-size: min(7.8vw, 10svh);
+    margin-top: 1svh;
+  }
+  .show-flight .verse {
+    font-size: min(2.05vw, 3.18svh);
+  }
+  .show-venue .letter {
+    top: 34%;
+  }
+  .farewell .lotus {
+    width: 12svh;
+  }
+  .farewell .rule {
+    margin: 0 auto 1svh;
+  }
+  .farewell h2 {
+    font-size: 6.4svh;
+    margin: 0 0 0.9svh;
+  }
+  .farewell .eyebrow {
+    font-size: clamp(10px, 1.5svh, 14px);
+    margin: 1svh 0 0.4svh;
+  }
+  .farewell .links {
+    margin: 1.8svh 0 0.9svh;
+  }
+  .signature {
+    font-size: 5.5svh;
+    margin-top: 1.2svh;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .farewell .lotus,
+  .farewell .rule,
+  .farewell .eyebrow {
+    display: none;
+  }
+  .farewell {
+    font-size: 13px;
+  }
+  .farewell .links {
+    margin: 7px 0;
+  }
+  .links a {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .thanks,
+  .when {
+    font-size: 16px;
+  }
+  .signature {
+    font-size: 24px;
+  }
+  .show-venue .letter {
+    top: 36%;
+  }
+  .show-flight .verse {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stop {
+    height: 100svh;
+  }
+}
