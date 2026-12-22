@@ -1,65 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { scenes } from '../data/weddingConfig'
 import { createDirector, preloadChapter } from '../director'
+import { Fantails, Scenery, Shore } from './Scenery'
 import Lenis from 'lenis'
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
-// Give a paused transition a legible resting point. A held drag, wheel input
-// or navigation action always takes priority over this short final glide.
-function finishPassage(lenis, motion) {
-  let held = false,
-    timer,
-    direction = 1,
-    previous = scrollY
-  function pause() {
-    held = true
-    clearTimeout(timer)
-  }
-  function release() {
-    held = false
-    schedule()
-  }
-  function schedule() {
-    clearTimeout(timer)
-    if (held) return
-    if (scrollY !== previous) direction = Math.sign(scrollY - previous)
-    previous = scrollY
-    timer = setTimeout(() => {
-      const step = motion.current.step
-      if (
-        held ||
-        lenis.isScrolling === 'smooth' ||
-        step < -0.48 ||
-        step >= scenes.length - 1
-      )
-        return
-      const fraction = step - Math.floor(step)
-      if (fraction < 0.28 || fraction > 0.72) return
-      const destination = direction > 0 ? Math.ceil(step) : Math.floor(step)
-      if (destination < 0) return
-      lenis.scrollTo(document.getElementById(scenes[destination].id), {
-        duration: 0.82,
-      })
-    }, 465)
-  }
-  const handlers = {
-    scroll: schedule,
-    touchstart: pause,
-    touchend: release,
-    touchcancel: release,
-    blur: pause,
-    focus: release,
-  }
-  for (const [name, fn] of Object.entries(handlers))
-    window.addEventListener(name, fn, { passive: true })
-  return () => {
-    clearTimeout(timer)
-    for (const [name, fn] of Object.entries(handlers))
-      window.removeEventListener(name, fn)
-  }
-}
+
 function prefersLightweightRendering() {
   return Boolean(
     navigator.connection?.saveData ||
@@ -68,23 +16,28 @@ function prefersLightweightRendering() {
   )
 }
 
-export function useMotion(open) {
+export function useMotion() {
   const [reduced, set] = useState(
     matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [lightweight] = useState(prefersLightweightRendering)
   const motion = useRef({ travel: 0, flight: 0, wind: 0, lightweight })
-  const scroller = useRef(),
-    wasOpen = useRef(false)
+  const scroller = useRef()
   const go = (id) => {
     preloadChapter(id)
     const el = document.getElementById(id)
-    if (scroller.current)
-      scroller.current.scrollTo(el, {
-        duration: 1.42,
+    if (scroller.current) {
+      // Give the sunset time to unfold when using Continue. Menu jumps
+      // still take the short route, and manual scrolling never snaps.
+      const next = scenes[Math.round(motion.current.step) + 1]?.id === id
+      // Focusing a control can scroll the page before Lenis receives the
+      // native scroll event. Use the document coordinate from this frame.
+      const destination = Math.round(scrollY + el.getBoundingClientRect().top)
+      scroller.current.scrollTo(destination, {
+        duration: next ? (id === 'sangeet' ? 2.45 : 1.95) : 1.42,
         easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
       })
-    else el.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })
+    } else el.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })
   }
   useEffect(() => {
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
@@ -92,8 +45,13 @@ export function useMotion(open) {
     mq.addEventListener('change', handle)
     return () => mq.removeEventListener('change', handle)
   }, [])
-  useEffect(() => {
-    if (!open) return
+  useLayoutEffect(() => {
+    // The motion preference changes chapter heights. Keep the same
+    // ceremony in view if a guest switches the preference mid-journey.
+    if (motion.current.step >= 0) {
+      const scene = scenes[Math.round(motion.current.step)]
+      document.getElementById(scene.id).scrollIntoView({ behavior: 'instant' })
+    }
     const lenis = reduced
       ? null
       : new Lenis({ lerp: 0.095, smoothWheel: true, syncTouch: false })
@@ -155,33 +113,25 @@ export function useMotion(open) {
       }
       scene.update()
     })
-    const detach = lenis && finishPassage(lenis, motion)
     const observer = new ResizeObserver(() => ScrollTrigger.refresh())
     observer.observe(document.querySelector('main'))
-    const frame = requestAnimationFrame(() => {
-      ScrollTrigger.refresh()
-      if (!wasOpen.current) {
-        wasOpen.current = true
-        go('story')
-      }
-    })
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
-      detach?.()
       ctx.revert()
       gsap.ticker.remove(tick)
       lenis?.destroy()
       scroller.current = null
     }
-  }, [open, reduced])
+  }, [reduced])
   return { motion, reduced, go }
 }
-export function Landscape({ motion, open, reduced }) {
+export function Landscape({ motion, reduced }) {
   const canvas = useRef()
   const [flat, setFlat] = useState(true)
   useEffect(() => {
-    if (!open || reduced || motion.current.lightweight) {
+    if (reduced || motion.current.lightweight) {
       setFlat(true)
       return
     }
@@ -192,7 +142,9 @@ export function Landscape({ motion, open, reduced }) {
       motion.current.lightweight = true
       setFlat(true)
     }
-    const id = setTimeout(() => {
+    // Keep the 3D renderer out of the cover's initial download.
+    function prepareWorld() {
+      window.removeEventListener('scroll', prepareWorld)
       import('../world')
         .then(({ createWorld }) => {
           if (gone) return
@@ -200,13 +152,15 @@ export function Landscape({ motion, open, reduced }) {
           setFlat(false)
         })
         .catch(fallback)
-    }, 500)
+    }
+    if (scrollY > 0) prepareWorld()
+    else window.addEventListener('scroll', prepareWorld, { passive: true })
     return () => {
       gone = true
-      clearTimeout(id)
+      window.removeEventListener('scroll', prepareWorld)
       stop?.()
     }
-  }, [open, reduced, motion])
+  }, [reduced, motion])
   return (
     <div className={'landscape' + (flat ? ' flat' : '')} aria-hidden="true">
       <div className="lake">
@@ -230,17 +184,13 @@ export function Landscape({ motion, open, reduced }) {
           ))}
         </div>
       </div>
-      {open && (
-        <>
-          <img className="valley" src="/art/valley.webp" alt="" />
-          <div className="veil" />
-          <Plates />
-          <div className="simple">
-            <i />
-            <i />
-          </div>
-        </>
-      )}
+      <img className="valley" src="/art/valley.webp" alt="" />
+      <div className="veil" />
+      <Plates />
+      {!reduced && <Scenery />}
+      <div className="simple">
+        <Fantails />
+      </div>
       <canvas ref={canvas} />
       {flat &&
         !reduced &&
@@ -271,6 +221,7 @@ function Plates() {
             data-plate={s.id}
             style={{ '--sky': s.sky, '--light': s.light }}
           >
+            <Shore scene={s.id} />
             <div className="vista">
               <img
                 className="painting"
@@ -294,7 +245,11 @@ function Plates() {
                 decoding="async"
               />
             </div>
-            <div className="glow" />
+            {s.id === 'twirl' && (
+              <div className="lake-mirror">
+                <img data-src={s.image} alt="" decoding="async" />
+              </div>
+            )}
           </div>
         ))}
     </div>

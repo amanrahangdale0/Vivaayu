@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ChevronDown, Mail, Menu, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronDown, Menu, Music2, Volume2, VolumeX, X } from 'lucide-react'
 import { wedding as w, prettyDate, scenes } from './data/weddingConfig'
 import { silence, unlock, playClick } from './audio'
 import { Landscape, useMotion } from './components/Landscape'
@@ -16,6 +16,7 @@ import '@fontsource/noto-serif-devanagari/devanagari-500.css'
 import 'lenis/dist/lenis.css'
 import './styles.css'
 import './journey.css'
+import './scenery.css'
 
 function Lotus() {
   return (
@@ -52,15 +53,13 @@ const chapters = [
   ...scenes.map((s) => [s.id, s.menu || s.title]),
 ]
 function App() {
-  const [open, setOpen] = useState(false),
+  const [started, setStarted] = useState(false),
     [mute, setMute] = useState(false),
     [menu, setMenu] = useState(false)
-  const { motion, go, reduced } = useMotion(open)
+  const { motion, go, reduced } = useMotion()
   const menuRef = useRef()
   useEffect(() => {
     document.title = w.groom + ' & ' + w.bride + ' · ' + prettyDate(w.ceremony)
-    history.scrollRestoration = 'manual'
-    window.scrollTo(0, 0)
     function dismiss(e) {
       if (!menuRef.current?.contains(e.target) || e.key === 'Escape')
         setMenu(false)
@@ -72,6 +71,18 @@ function App() {
       window.removeEventListener('pointerdown', dismiss)
     }
   }, [])
+  useEffect(() => {
+    if (started) return
+    // A click includes taps and keyboard activations. Scrolling alone stays
+    // silent, and a browser that blocks playback can retry on the next tap.
+    function startMusic() {
+      // Let a second tap mute the piano even while its first notes buffer.
+      setStarted(true)
+      unlock().catch(() => setStarted(false))
+    }
+    window.addEventListener('click', startMusic)
+    return () => window.removeEventListener('click', startMusic)
+  }, [started])
   function jump(id) {
     setMenu(false)
     playClick()
@@ -79,43 +90,48 @@ function App() {
   }
   return (
     <>
-      <Landscape motion={motion} open={open} reduced={reduced} />
+      <Landscape motion={motion} reduced={reduced} />
       <button
         type="button"
         className="round sound"
-        aria-label={mute ? 'Unmute invitation' : 'Mute invitation'}
+        aria-label={
+          !started
+            ? 'Play invitation music'
+            : mute
+              ? 'Unmute invitation'
+              : 'Mute invitation'
+        }
         aria-pressed={mute}
         onClick={() => {
+          if (!started) return
           silence(!mute)
           setMute(!mute)
         }}
       >
-        {mute ? <VolumeX /> : <Volume2 />}
+        {!started ? <Music2 /> : mute ? <VolumeX /> : <Volume2 />}
       </button>
-      {open && (
-        <div className="menu" ref={menuRef}>
-          <button
-            className="round"
-            aria-label={menu ? 'Close menu' : 'Open menu'}
-            aria-expanded={menu}
-            onClick={() => {
-              setMenu(!menu)
-              playClick()
-            }}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-          {menu && (
-            <nav aria-label="Invitation chapters" data-lenis-prevent>
-              {chapters.map(([id, label]) => (
-                <button key={id} onClick={() => jump(id)}>
-                  {label}
-                </button>
-              ))}
-            </nav>
-          )}
-        </div>
-      )}
+      <div className="menu" ref={menuRef}>
+        <button
+          className="round"
+          aria-label={menu ? 'Close menu' : 'Open menu'}
+          aria-expanded={menu}
+          onClick={() => {
+            setMenu(!menu)
+            playClick()
+          }}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+        {menu && (
+          <nav aria-label="Invitation chapters" data-lenis-prevent>
+            {chapters.map(([id, label]) => (
+              <button key={id} onClick={() => jump(id)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
       <main>
         <section id="welcome" className="gate">
           <div className="invite">
@@ -127,26 +143,13 @@ function App() {
             <p className="date">
               <time dateTime={w.ceremony}>{prettyDate(w.ceremony)}</time>
             </p>
-            <button
-              className="primary enter"
-              onClick={() => {
-                if (!open) {
-                  unlock()
-                  setOpen(true)
-                } else jump('story')
-              }}
-            >
-              {open ? <ChevronDown /> : <Mail />}
-              {open ? 'Explore Invitation' : 'Tap to Open Invitation'}
-            </button>
+            <p className="scroll-cue">
+              Scroll <ChevronDown size={19} aria-hidden="true" />
+            </p>
           </div>
         </section>
-        {open && (
-          <>
-            <Story jump={jump} />
-            <Journey jump={jump} Lotus={Lotus} />
-          </>
-        )}
+        <Story reduced={reduced} />
+        <Journey jump={jump} Lotus={Lotus} />
       </main>
     </>
   )

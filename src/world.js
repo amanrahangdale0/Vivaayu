@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { flapWings, rigWings } from './wingMotion.js'
 
 const pi = Math.PI,
   tau = pi * 2
@@ -22,7 +23,7 @@ function fantail(atlas, index) {
   const geo = new T.PlaneGeometry(1, 0.5, 42, 20)
   const uv = geo.attributes.uv,
     pos = geo.attributes.position
-  const rest = pos.array.slice()
+  const rig = rigWings(pos.array, index)
   for (let k = 0; k < uv.count; k++) {
     uv.setY(k, uv.getY(k) * 0.5 + (index ? 0 : 0.5))
   }
@@ -37,24 +38,7 @@ function fantail(atlas, index) {
     }),
   )
   bird.frustumCulled = false
-  bird.userData.glide = (time, bank) => {
-    const angle = 0.13 * Math.sin(time * 3.8 + index * 2) + bank * 0.1
-    for (let k = 0; k < pos.count; k++) {
-      const x = rest[k * 3],
-        y = rest[k * 3 + 1]
-      const reach = Math.max(0, Math.abs(x) - 0.112)
-      const span = reach * clamp((index ? 0.13 - y : y + 0.136) * 7)
-      const shoulder = clamp(1 - Math.abs(x) * 6)
-      const camber = 0.081 * shoulder * Math.cos(y * 5) - 0.13 * span
-      pos.setXYZ(
-        k,
-        x,
-        y * Math.cos(angle) + span * Math.sin(angle),
-        camber + span * Math.cos(angle) * 0.19 + y * Math.sin(angle),
-      )
-    }
-    pos.needsUpdate = true
-  }
+  bird.userData.glide = (time, bank) => flapWings(pos, rig, index, time, bank)
   return bird
 }
 
@@ -185,7 +169,8 @@ export function createWorld(canvas, motion, fallback) {
   scene.add(petals, dots, arch)
   let birds = [],
     atlas,
-    ready = false
+    ready = false,
+    archReady = false
   const obj = new T.Object3D(),
     color = new T.Color()
   const seeds = Array.from({ length: petals.count }, (_, i) => [
@@ -280,6 +265,8 @@ export function createWorld(canvas, motion, fallback) {
       atlas = new T.TextureLoader().load(
         '/art/fantails.webp',
         () => {
+          if (disposed) return
+          renderer.initTexture(atlas)
           ready = true
         },
         undefined,
@@ -288,6 +275,9 @@ export function createWorld(canvas, motion, fallback) {
       atlas.colorSpace = T.SRGBColorSpace
       birds = [fantail(atlas, 0), fantail(atlas, 1)]
       scene.add(...birds)
+      // Start the bird and bell shaders during the photo gallery, before
+      // either object needs to draw its first frame on a scrolling page.
+      renderer.compile(scene, camera)
     }
     const dt = Math.min(elapsed, 50) * 0.001
     t += dt
@@ -321,15 +311,34 @@ export function createWorld(canvas, motion, fallback) {
         petals.setColorAt(i, color.setHex(palettes[tone][i % 4]))
       petals.instanceColor.needsUpdate = true
     }
-    const passage = step > 1.03 && step < 6 && offset > 0.24 && offset < 0.82
+    // Hang the bells over the palace and street, leaving the moonrise
+    // and the ascent into the clouds unobstructed.
+    const passage =
+      ((step > 1 && step < 3) || (step > 4 && step < 5)) &&
+      offset > 0.24 &&
+      offset < 0.82
+    // A driver can defer uploading the instanced geometry until its first
+    // draw. Warm it once in a quiet gallery frame, then clear that frame
+    // with the normal render before it is presented.
+    if (!archReady && ready && !moving && step < 0) {
+      arch.visible = true
+      arch.position.set(cam.x, cam.y, cam.z - 3)
+      renderer.setScissorTest(true)
+      renderer.setScissor(0, 0, 1, 1)
+      renderer.render(scene, camera)
+      renderer.setScissorTest(false)
+      archReady = true
+    }
     arch.visible = passage
     if (passage) {
+      archReady = true
       const u = clamp((offset - 0.24) / 0.58),
         dist = 10 - u * 6.6
       const h = 8.9
       arch.position.set(
         cam.x + 0.11 * Math.sin(step * pi),
-        cam.y + h * (0.365 * (1 - u) ** 3 - 0.105 * Math.sin(u * pi)),
+        cam.y +
+          h * (0.365 * (1 - u) ** 3 - 0.105 * Math.sin(u * pi) + 0.18 * u ** 4),
         cam.z - dist,
       )
       arch.scale.set(h * a, h, h * Math.min(a, 1))

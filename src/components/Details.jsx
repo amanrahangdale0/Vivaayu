@@ -2,6 +2,7 @@ import React from 'react'
 import { MapPin, CalendarPlus, ChevronDown } from 'lucide-react'
 import { wedding as w, scenes, prettyDate, clock } from '../data/weddingConfig'
 import { playClick } from '../audio'
+import { stops } from '../cameraJourney'
 import { CreatorCredit } from './CreatorCredit'
 function calendar() {
   const start = new Date(w.ceremony)
@@ -154,8 +155,18 @@ export function Journey({ jump, Lotus }) {
           )
         })}
       </div>
-      {scenes.map((s) => (
-        <div key={s.id} id={s.id} className="stop" aria-hidden="true" />
+      {scenes.map((s, i) => (
+        <div
+          key={s.id}
+          id={s.id}
+          className="stop"
+          aria-hidden="true"
+          style={
+            i + 1 < stops.length
+              ? { '--distance': stops[i + 1] - stops[i] }
+              : undefined
+          }
+        />
       ))}
     </div>
   )

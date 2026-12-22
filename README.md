@@ -11,7 +11,9 @@ npm.cmd ci
 npm.cmd run dev -- --open
 ```
 
-Tap **Tap to Open Invitation** to begin the piano and reveal the six family photographs. Swipe the frames or use the arrows. Tap the centre photo for a full-size view. Choose **Continue** or scroll down to follow the white fantails and see the illustrations. Scroll back to return to an earlier scene. The menu in the top left jumps to any chapter, and the speaker mutes both the music and the effects.
+Scroll straight from the cover to explore the invitation. The first tap or click starts the piano. The sound control mutes music and effects, and the top-left menu jumps to any chapter.
+
+The six photographs advance every 4.5 seconds while the gallery is in view. Swipe, drag or use the keyboard arrow keys to browse. Hold a photo to pause, or tap the centre photo to open it full size. Reduced motion turns off automatic rotation. Scroll down to follow the white fantails and see the illustrations, or scroll back to return to an earlier scene.
 
 The last scene shows directions, the option to add the wedding to Google Calendar, and a thank-you from Vivek and Ayushi. Guests can browse without entering any personal details. The site saves no guest responses.
 
