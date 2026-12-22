@@ -1,5 +1,5 @@
 import React from 'react'
-import { MapPin, CalendarPlus, ArrowUp, ChevronDown } from 'lucide-react'
+import { MapPin, CalendarPlus, ChevronDown } from 'lucide-react'
 import { wedding as w, scenes, prettyDate, clock } from '../data/weddingConfig'
 import { playClick } from '../audio'
 import { CreatorCredit } from './CreatorCredit'
@@ -71,7 +71,6 @@ function Farewell({ Lotus }) {
       <p className="signature">
         {w.groom} &amp; {w.bride}
       </p>
-      <CreatorCredit />
     </div>
   )
 }
@@ -139,16 +138,18 @@ export function Journey({ jump, Lotus }) {
                   <span className="sr-only">{s.description}</span>
                 )}
               </div>
-              <button
-                type="button"
-                className="round advance"
-                aria-label={
-                  next ? 'Continue to ' + next.title : 'Back to invitation'
-                }
-                onClick={() => jump(next?.id || 'welcome')}
-              >
-                {next ? <ChevronDown /> : <ArrowUp />}
-              </button>
+              {next ? (
+                <button
+                  type="button"
+                  className="round advance"
+                  aria-label={'Continue to ' + next.title}
+                  onClick={() => jump(next.id)}
+                >
+                  <ChevronDown />
+                </button>
+              ) : (
+                <CreatorCredit />
+              )}
             </section>
           )
         })}

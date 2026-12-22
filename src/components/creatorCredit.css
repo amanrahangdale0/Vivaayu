@@ -1,10 +1,21 @@
+/* Place the credit in the water below the swans on the closing scene. */
+.creator-credit {
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom), 2.8svh);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+}
+
 .creator-credit button {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   min-height: 44px;
-  margin-top: 0.25rem;
-  padding-inline: 0.65rem;
+  padding-inline: 0.9rem;
+  background: #fff9f0ed;
+  border: 1px solid #fff9edbb;
+  box-shadow: 0 2px 16px #52273742;
   border-radius: 1.5rem;
   color: var(--wine);
   font-size: 0.78rem;
@@ -13,7 +24,7 @@
 }
 
 .creator-credit button:hover {
-  background: #fff9f0a6;
+  background: #fff9f0;
 }
 
 .creator-dialog[open] {
@@ -94,10 +105,4 @@
   text-decoration: none;
   font-size: 0.8rem;
   font-weight: 600;
-}
-
-@media (orientation: landscape) and (max-height: 580px) {
-  .creator-credit button {
-    margin-top: 0;
-  }
 }

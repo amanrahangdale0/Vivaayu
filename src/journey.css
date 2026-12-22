@@ -296,18 +296,6 @@
     font-size: clamp(26px, min(8.3vw, 5.45svh), 68px);
   }
 }
-@media (min-aspect-ratio: 1.08/1) and (max-height: 620px) {
-  .show-venue .advance {
-    left: auto;
-    right: var(--edge);
-  }
-}
-@media (min-aspect-ratio: 7/10) and (orientation: portrait) {
-  .show-venue .advance {
-    left: auto;
-    right: var(--edge);
-  }
-}
 @media (max-aspect-ratio: 56/100) {
   .vista img {
     width: max(100%, min(51dvh, 110vw));
