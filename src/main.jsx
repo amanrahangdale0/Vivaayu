@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import { ChevronDown, Menu, Music2, Volume2, VolumeX, X } from 'lucide-react'
 import { wedding as w, prettyDate, scenes } from './data/weddingConfig'
 import { silence, unlock, playClick } from './audio'
@@ -151,6 +152,7 @@ function App() {
         <Story reduced={reduced} />
         <Journey jump={jump} Lotus={Lotus} />
       </main>
+      {import.meta.env.PROD && <Analytics />}
     </>
   )
 }
