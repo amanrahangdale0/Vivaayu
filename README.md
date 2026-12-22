@@ -29,7 +29,7 @@ The programme follows the Rahangdale family card. The earlier ceremonies show da
 
 ## Personalise the site
 
-- **src/data/weddingConfig.js** contains names, date, [venue link](https://share.google/d6PWaJDFVp5wTpKTg), event headings in English and Hindi, filenames and captions. Use YYYY-MM-DD for days and retain the +05:30 offset for the wedding time.
+- **src/data/weddingConfig.js** contains names, date, [venue link](https://www.google.com/maps/place/Dream+Garden,+Khairbodi,+Maharashtra+441911/data=!4m2!3m1!1s0x3a2b051f694e82e9:0xe5f3ff8984ba16ad), event headings in English and Hindi, filenames and captions. Use YYYY-MM-DD for days and retain the +05:30 offset for the wedding time.
 - **src/components/Story.jsx** contains the family introduction. Edit the promise, invitation text and farewell in **src/components/Details.jsx**.
 - **public/photos/** holds two sizes of each photograph. For example, together.webp opens full size and together-sm.webp is shown in the wheel. The position field controls the frame crop.
 - **public/art/** holds the two swan lake backgrounds, the valley, the pair of flying pigeons, and the six full-screen illustrations. The pigeon file is transparent with one pose per half. Keep that arrangement when replacing the file.

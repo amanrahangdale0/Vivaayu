@@ -2,6 +2,7 @@ import React from 'react'
 import { MapPin, CalendarPlus, ArrowUp, ChevronDown } from 'lucide-react'
 import { wedding as w, scenes, prettyDate, clock } from '../data/weddingConfig'
 import { sfx } from '../audio'
+import { CreatorCredit } from './CreatorCredit'
 function calendar() {
   const start = new Date(w.ceremony)
   const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
@@ -49,7 +50,7 @@ function Farewell({ Lotus }) {
           onClick={() => sfx('tap')}
         >
           <MapPin />
-          View map
+          Open in Maps
         </a>
         <a
           href={calendar()}
@@ -70,6 +71,7 @@ function Farewell({ Lotus }) {
       <p className="signature">
         {w.groom} &amp; {w.bride}
       </p>
+      <CreatorCredit />
     </div>
   )
 }

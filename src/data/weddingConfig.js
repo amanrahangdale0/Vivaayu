@@ -6,7 +6,7 @@ export const wedding = {
   ceremony: '2027-01-18T19:30:00+05:30',
   venue: 'Dream Garden Lawn',
   address: 'Gondia Road, Tiroda, Maharashtra',
-  map: 'https://share.google/d6PWaJDFVp5wTpKTg',
+  map: 'https://www.google.com/maps/place/Dream+Garden,+Khairbodi,+Maharashtra+441911/data=!4m2!3m1!1s0x3a2b051f694e82e9:0xe5f3ff8984ba16ad',
   backgroundMusic: '/audio/piano-theme.mp3?v=dac83601a737',
   effects: {
     chime: '/sfx/breeze-chime.mp3',
