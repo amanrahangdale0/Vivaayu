@@ -1,0 +1,492 @@
+.scenery,
+.passage,
+.view,
+.near,
+.coast {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.passage,
+.shore-mist,
+.lake-mirror {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.coast {
+  display: none;
+}
+.landscape .idle *,
+.landscape .idle *::after {
+  animation-play-state: paused !important;
+}
+.haveli img {
+  object-position: 50% 0;
+}
+@media (min-aspect-ratio: 1.08/1) {
+  .vista {
+    mask-image: linear-gradient(transparent, black 21%);
+  }
+  .art-mandap .vista img {
+    width: min(62%, 104svh);
+    top: 58%;
+    translate: 0 -64%;
+  }
+  .coast {
+    display: block;
+    right: 31%;
+    mask-image: linear-gradient(90deg, black 32%, transparent 84%);
+  }
+  .coast img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask-image: linear-gradient(transparent 60%, #0009 84%, black);
+    opacity: 0.68;
+  }
+  .art-sangeet .coast img {
+    opacity: 1;
+  }
+  .art-wedding .coast img {
+    object-position: left;
+    width: 166%;
+  }
+  .art-baraat .coast img {
+    object-position: left;
+    opacity: 0.52;
+  }
+}
+.shore-mist {
+  position: absolute;
+  top: 63%;
+  width: 100%;
+  height: 37%;
+}
+.drift {
+  position: absolute;
+  inset: 0 -12%;
+  background:
+    radial-gradient(ellipse 43% 29% at 18% 57%, #fffdf1d6, transparent),
+    radial-gradient(ellipse 58% 28% at 70% 62%, #ffffffda, transparent),
+    radial-gradient(ellipse 30% 15% at 92% 42%, #ffeedead, transparent);
+  animation: wind-mist 11s ease-in-out infinite alternate;
+}
+@keyframes wind-mist {
+  from {
+    transform: translate3d(-7%, -2%, 0);
+  }
+  to {
+    transform: translate3d(7%, 5%, 0);
+  }
+}
+.lake-mirror {
+  position: absolute;
+  inset: 83% 0 0;
+  background: linear-gradient(#fad8bb8a, #97d2d8ed 70%, #549fa9);
+  mask-image: linear-gradient(transparent, black 24%);
+  overflow: hidden;
+}
+.lake-mirror img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 78%;
+  opacity: 0.48;
+  transform: scaleY(-1);
+  mask-image: repeating-linear-gradient(#0009 0 2px, black 3px 7px, #0005 9px);
+}
+.lake-mirror::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    179deg,
+    transparent 0 5px,
+    #fff8dc33 6px,
+    transparent 8px
+  );
+}
+@media (min-aspect-ratio: 1.08/1) {
+  .lake-mirror img {
+    position: absolute;
+    width: 64%;
+    right: 0;
+    mask-image: linear-gradient(90deg, transparent, black 36%);
+  }
+}
+.water-lines {
+  position: absolute;
+  left: 50%;
+  top: 85%;
+  width: 28%;
+  height: 5%;
+  translate: -50% -50%;
+}
+.water-lines i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fffbe6d6;
+  box-shadow:
+    0 3px 4px #ffffff54,
+    inset 0 -2px 4px #ffedd69c;
+  border-radius: 50%;
+  animation: water-ring 6s linear infinite;
+}
+.water-lines i:nth-child(2) {
+  animation-delay: -2s;
+}
+.water-lines i:nth-child(3) {
+  animation-delay: -4s;
+}
+@keyframes water-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.34);
+  }
+  20% {
+    opacity: 0.86;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+.passage {
+  background: linear-gradient(#f7dbc4, #fff4df);
+  transform-origin: 50% 55%;
+}
+.view img,
+.near img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.near {
+  mask-image: linear-gradient(transparent 78%, black 89%);
+}
+.view,
+.near {
+  transform-origin: 50% 55%;
+}
+.arches-light,
+.sunbeams {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 9% 15% at 50% 49%,
+    #fff4b879,
+    transparent
+  );
+  animation: lantern 3.4s ease-in-out infinite alternate;
+}
+.sunbeams {
+  background:
+    radial-gradient(ellipse at 9% 19%, #fffccc9c, transparent 34%),
+    conic-gradient(
+      from 108deg at 9% 19%,
+      transparent,
+      #fff2af26 14deg,
+      transparent 19deg 27deg,
+      #fff1bc40 35deg,
+      transparent 46deg,
+      #fffad934 49deg,
+      transparent 54deg
+    );
+  animation-duration: 5s;
+}
+@keyframes lantern {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.marigolds .view img,
+.marigolds .near img {
+  object-position: 55% 50%;
+}
+.road {
+  transform-origin: 50% 67%;
+}
+.road .sunbeams {
+  background: radial-gradient(ellipse at 51% 67%, #fff5bcaf, transparent 37%);
+}
+.last-night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#100c4efa, #39256bc2 45%, #292255a8);
+}
+.dust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mask-image: linear-gradient(transparent 44%, black 67%, transparent);
+}
+.dust .stars {
+  height: 100%;
+  mask-image: none;
+  animation: wind-mist 8s ease-in-out infinite alternate;
+}
+.dust g {
+  fill: #fff5b8;
+}
+.clouds,
+.fog-light {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.fog-light {
+  background: linear-gradient(#dbe4f2, #fff2e6 45%, #fdd6bd);
+}
+.bank {
+  position: absolute;
+  width: 150%;
+  left: -25%;
+  height: 68%;
+}
+.bank img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: wind-mist 12s ease-in-out alternate infinite;
+  mask-image: radial-gradient(ellipse 50% 50%, black 37%, transparent);
+}
+.bank-high {
+  top: -21%;
+  opacity: 0.84;
+}
+.bank-middle {
+  top: 9%;
+  scale: -1 1;
+}
+.bank-middle img {
+  animation-delay: -6s;
+}
+.bank-low {
+  top: 43%;
+}
+.bank-low img {
+  animation-delay: -9s;
+}
+.homecoming {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.evening-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 18% 14% at 50% 76%, #fff6b583, transparent),
+    radial-gradient(ellipse 35% 33% at 84% 14%, #ffefc391, transparent);
+  animation: lantern 6s ease-in-out alternate infinite;
+}
+.homecoming .drift {
+  top: 53%;
+  bottom: 15%;
+}
+.homecoming .water-lines {
+  width: min(33vw, 41vh);
+  height: 3%;
+  top: 86%;
+}
+.return-flight {
+  position: absolute;
+  top: 66%;
+  display: flex;
+  gap: 1vmin;
+  animation: return-flight 24s linear infinite;
+}
+.return-flight i {
+  width: 11vmin;
+  aspect-ratio: 2;
+  background: url('/art/fantails.webp') center top / 100% auto no-repeat;
+  animation: glide 3.6s ease-in-out infinite alternate;
+}
+.return-flight i + i {
+  background-position: center bottom;
+  margin-top: 2.5vmin;
+  width: 8vmin;
+  animation-delay: -1.7s;
+}
+@keyframes return-flight {
+  from {
+    transform: translate3d(-26vmin, 0, 0);
+  }
+  to {
+    transform: translate3d(101vw, -3vh, 0);
+  }
+}
+@keyframes glide {
+  from {
+    transform: rotate(3deg);
+  }
+  to {
+    transform: translateY(-1.6vh) rotate(-7deg);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .return-flight {
+    top: 69%;
+  }
+}
+@media (max-width: 720px), (prefers-reduced-motion: reduce) {
+  .near {
+    display: none;
+  }
+}
+.flat .near {
+  display: none;
+}
+
+/* Tint the light renderer's existing petals as each setting changes. */
+.flat:has(.art-haldi:not(.idle)) .petal {
+  background: linear-gradient(115deg, #ffe492, #ef8312);
+}
+.flat:has(.art-sangeet:not(.idle), .dusk:not(.idle)) .petal {
+  background: linear-gradient(115deg, #ffe9ca, #cda2ed);
+}
+
+.haldi-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 70% 32%, #fffbd9bc, transparent 54%);
+  animation: lantern 6s ease-in-out infinite alternate;
+}
+.dusk {
+  background: #111839;
+}
+.horizon,
+.lake-palace,
+.sunset,
+.blue-hour,
+.night-haze,
+.stars,
+.fairy-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lake-palace {
+  object-fit: cover;
+  object-position: 70% 70%;
+}
+.sunset {
+  background:
+    radial-gradient(ellipse 62% 48% at 40% 60%, #ffd88ee0, transparent 80%),
+    linear-gradient(#7686be, #ffc594 51%, #ff9c6d88 69%, #dc815052);
+}
+.setting-sun,
+.moon {
+  position: absolute;
+  top: 58%;
+  left: 40%;
+  width: clamp(30px, 8vmin, 88px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(#fffef7 53%, #fff6c1 69%);
+  box-shadow:
+    0 0 16px #ffffdb,
+    0 0 6vmin 3vmin #ffd879ba,
+    0 0 15vmin 6vmin #ffb76d6b;
+}
+.golden-path {
+  position: absolute;
+  top: 81%;
+  width: 28%;
+  bottom: 0;
+  left: 26%;
+  background: radial-gradient(
+    ellipse 48% 90% at 50% 0,
+    #fffad1,
+    #ffdd8191 36%,
+    transparent
+  );
+  mask-image: repeating-linear-gradient(
+    178deg,
+    #0004 0 2px,
+    black 3px 5px,
+    transparent 7px
+  );
+}
+.blue-hour {
+  background: linear-gradient(
+    #050c34ed,
+    #111951b3 47%,
+    #23185229 76%,
+    #26205659
+  );
+}
+.moon {
+  top: 29%;
+  left: 62%;
+  width: clamp(34px, 8vmin, 92px);
+  background:
+    radial-gradient(ellipse 18% 14% at 52% 71%, #dadbe3ad, transparent),
+    radial-gradient(ellipse 27% 34% at 64% 30%, #d5d9e491, transparent),
+    radial-gradient(ellipse 34% 22% at 26% 47%, #d0d4e69e, transparent),
+    radial-gradient(circle at 42% 44%, #fffdeb 40%, #fffbde 61%, #fff5cf);
+  box-shadow:
+    0 0 8px #fffffc99,
+    0 0 6vmin 1vmin #eee4ffa1,
+    0 0 15vmin 6vmin #efe9ff3d;
+}
+.high-cloud {
+  position: absolute;
+  width: 128%;
+  height: min(28%, 46vw);
+  left: -14%;
+  top: 18%;
+}
+.high-cloud img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse 50% 50%, black 42%, transparent);
+  animation: wind-mist 15s ease-in-out infinite alternate;
+}
+.night-haze {
+  background: radial-gradient(ellipse at center, transparent 46%, #110b373d);
+}
+.stars {
+  height: 72%;
+  mask-image: linear-gradient(black 42%, transparent);
+}
+.stars g {
+  animation: lantern 2.6s ease-in-out infinite alternate;
+}
+.stars g + g {
+  animation-delay: -2.6s;
+}
+.fairy-lights {
+  z-index: 1;
+  opacity: 0.75;
+}
+.fairy-lights .stars {
+  height: 54%;
+}
+.fairy-lights::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 3%, #fff6de8c, transparent 6%),
+    radial-gradient(circle at 82% 3%, #fff2b86b, transparent 6%);
+  animation: lantern 2.9s infinite alternate;
+}
+@media (min-aspect-ratio: 1.08/1) {
+  .fairy-lights .stars {
+    height: 82%;
+    mask-image: linear-gradient(black, transparent 52%);
+  }
+}

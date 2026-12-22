@@ -1,175 +1,160 @@
 import { scenes } from './data/weddingConfig'
+import {
+  clamp,
+  ease,
+  paintingOpacity,
+  position,
+  shot,
+  still,
+} from './cameraJourney'
+import { createScenery } from './sceneryTimeline'
 
-const clamp = (x) => Math.max(0, Math.min(1, x))
-const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
-const fade = (a, b, x) => ease((x - a) / (b - a))
 const q = (s) => document.querySelector(s)
+const move = (x, y, zoom, roll = 0) =>
+  `translate3d(${x}%,${y}%,0) scale(${zoom}) rotate(${roll}deg)`
 
-// Everything uses the same reversible playhead. An integer is the centre
-// of a scene. Native document anchors survive orientation and font changes.
+// Only transforms and opacity change during a scroll. Measure the actual
+// chapter anchors on refresh, including after font and orientation changes.
 export function createDirector(motion, reduced) {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)')
   const lake = q('.lake'),
     valley = q('.valley'),
     veil = q('.veil'),
     simple = q('.simple')
-  const flightStop = q('#flight')
   const story = q('#story'),
     journey = q('.journey')
-  const parts = scenes.map((s) => {
-    const plate = q('[data-plate="' + s.id + '"]')
-    const moment = q('[data-moment="' + s.id + '"]')
+  const scenery = !reduced && createScenery()
+  const parts = scenes.map(({ id }) => {
+    const plate = q('[data-plate="' + id + '"]')
+    const moment = q('[data-moment="' + id + '"]')
     return {
+      id,
       plate,
       moment,
+      stop: document.getElementById(id),
       letter: moment.querySelector('.letter'),
       canopy: plate?.querySelector('.canopy'),
       vista: plate?.querySelector('.vista'),
-      glow: plate?.querySelector('.glow'),
-      artwork: [...(plate?.querySelectorAll('img[data-src]') ?? [])],
+      coast: plate?.querySelector('.coast'),
+      artwork: [],
     }
   })
-  let y = scrollY
-  let time = performance.now()
-  let lastScroll
-  let lastLightweight
-  let geometry
+  let y = scrollY,
+    lastTime = performance.now(),
+    lastScroll,
+    geometry
   function measure() {
     geometry = {
-      start: journey.offsetTop,
+      anchors: parts.map(({ stop }) => journey.offsetTop + stop.offsetTop),
       storyStart: story.offsetTop,
-      span: flightStop.offsetHeight,
-      ratio: innerWidth / innerHeight,
     }
+    for (const part of parts) part.artwork = pendingImages(part.plate)
     lastScroll = undefined
   }
   function update() {
-    const now = performance.now(),
-      top = scrollY
-    const lightweight = motion.lightweight
-    if (top === lastScroll && lightweight === lastLightweight) return
+    const top = scrollY
+    // Ignore the new CSS chapter heights until React replaces this director.
+    if (preference.matches !== reduced || top === lastScroll) return
     lastScroll = top
-    lastLightweight = lightweight
-    const speed = Math.abs(top - y) / Math.max(10, now - time)
+    const now = performance.now()
+    const speed = Math.abs(top - y) / Math.max(10, now - lastTime)
     y = top
-    time = now
-    const { start, storyStart, span, ratio } = geometry
-    const step = Math.min(parts.length - 1, (top - start) / span)
+    lastTime = now
+    const { anchors, storyStart } = geometry
+    const { step, time } = position(top, anchors)
     const gate = clamp(top / storyStart)
-    const current = Math.max(-2, Math.round(step))
-    const flight = clamp((step + 0.55) / 1.15)
-    const into = fade(-0.77, -0.06, step)
-    const finish = fade(parts.length - 1.8, parts.length - 1.25, step)
-    const travel =
-      (gate * 0.85 + Math.max(-0.78, step) + 0.78) / (parts.length + 0.63)
-    const pulse = Math.sin(
-      clamp((step - Math.floor(step) - 0.18) / 0.64) * Math.PI,
-    )
+    const flight = clamp((time + 7) / 14)
+    const into = ease(-8, -1, time)
+    const finish = ease(88, 99, time)
+    const travel = (gate * 8 + Math.max(-8, time) + 8) / 116
     Object.assign(motion, {
       flight,
       step,
-      wind: Math.min(3, speed),
       travel,
-      pulse,
+      wind: Math.min(3, speed),
+      pulse: Math.sin(ease(0.2, 0.8, step - Math.floor(step)) * Math.PI),
     })
-    const zoom =
-      1 +
-      (reduced ? 0.012 : 0.36) * gate * (1 - finish) +
-      0.32 * into * (1 - finish) * (reduced ? 0 : 1) +
-      (ratio < 0.7 ? 0.1 : 0) * finish
-    lake.style.transform = 'scale(' + zoom + ')'
-    valley.style.opacity = into * (1 - fade(0.72, 0.9, step))
-    valley.style.transform =
-      'scale(' +
-      (1 + (reduced ? 0.018 : 0.61) * flight) +
-      ') translateX(' +
-      (0.5 - flight) * (reduced ? 0 : 9) * flight +
-      '%)'
+    const zoom = reduced ? 1 : 1 + (0.36 * gate + 0.32 * into) * (1 - finish)
+    lake.classList.toggle('idle', time > 11 && time < 89)
+    lake.style.transform = move(0, 0, zoom)
+    const descent = ease(3, 11, time)
+    valley.style.opacity = into * (1 - ease(10, 11, time))
+    valley.style.transform = reduced
+      ? 'none'
+      : move(
+          (0.5 - flight) * 9 * flight,
+          -22 * descent,
+          1 + 0.61 * flight + 0.38 * descent,
+        )
     veil.style.opacity = gate * 0.67 * (1 - into) + finish * 0.26
     simple.style.opacity = reduced
-      ? Number(current === 0)
-      : fade(0, 0.22, flight) * (1 - fade(0.75, 0.96, flight))
-    simple.style.transform =
-      'translate(' +
-      (reduced ? 0 : flight - 0.5) * 141 +
-      'vw,' +
-      (reduced ? 0 : Math.sin(flight * 7) * 6) +
-      'vh)'
-    // A pause around each stop lets guests read while still moving.
+      ? into * (1 - ease(6, 10, time))
+      : ease(0, 0.22, flight) * (1 - ease(0.75, 0.96, flight))
+    simple.style.transform = reduced
+      ? 'none'
+      : `translate3d(${(flight - 0.5) * 141}vw,${Math.sin(flight * 7) * 6}vh,0)`
+    if (scenery) scenery(time)
+
     parts.forEach(
-      ({ moment, letter, plate, canopy, vista, glow, artwork }, i) => {
+      ({ id, moment, letter, plate, canopy, vista, coast, artwork }, i) => {
         const delta = step - i
-        if (Math.abs(delta) < 1.85) loadArtwork(artwork)
-        const active = reduced
-          ? current === i
-          : Math.abs(delta) < 0.84 && (!plate || delta > -0.675)
-        moment.style.visibility = active ? 'visible' : 'hidden'
-        moment.inert = current !== i
-        if (plate) plate.style.visibility = active ? 'visible' : 'hidden'
-        if (!active) return
-        const wide = ratio >= 1.08
-        const arrive = fade(-0.8, -0.28, delta)
-        const leave = fade(0.25, 0.8, delta)
+        if (Math.abs(delta) < 1.8 && artwork.length) {
+          loadArtwork(artwork)
+          artwork.length = 0
+        }
+        const view = reduced ? still(id, delta) : shot(id, time)
+        const visible = view && view.caption > 0
+        moment.style.visibility = visible ? 'visible' : 'hidden'
+        const disabled = !visible || view.caption < 0.4
+        if (moment.inert !== disabled) moment.inert = disabled
+        if (plate) {
+          plate.style.visibility = view ? 'visible' : 'hidden'
+          plate.classList.toggle('idle', !view)
+        }
+        if (!view) return
+        const { x, y, zoom, roll, z, caption } = view
         const dir = i % 2 === 0 ? -1 : 1
-        const strength = reduced ? 0 : 1
-        const z = (leave + arrive - 1) * strength
-        const copyFade = reduced
-          ? Number(current === i)
-          : fade(-0.5, -0.25, delta) * (1 - fade(0.24, 0.48, delta))
-        moment.style.opacity = copyFade
-        letter.style.transform =
-          'translate3d(' +
-          -z * dir * 12 +
-          'vw,' +
-          -z * 14 +
-          'vh,' +
-          z * 370 +
-          'px) rotateY(' +
-          dir * z * 21 +
-          'deg)'
-        if (!plate) return
-        // Reveal the next view from the horizon, keeping the two portraits
-        // out of a long cross-dissolve when the visitor stops mid-scroll.
-        const iris = fade(-0.675, -0.32, delta)
-        const radius = iris * 111
-        plate.style.maskImage =
-          reduced || lightweight || iris === 1
+        if (visible) {
+          moment.style.opacity = caption
+          letter.style.transform = reduced
             ? 'none'
-            : 'radial-gradient(circle farthest-corner at ' +
-              (wide ? '68% 48%' : '50% 58%') +
-              ', black ' +
-              (radius - 11) +
-              '%, transparent ' +
-              radius +
-              '%)'
-        plate.style.opacity = reduced
-          ? 1
-          : i === parts.length - 2
-            ? 1 - fade(0.36, 0.64, delta)
-            : lightweight
-              ? iris
-              : 1
-        const depth = strength * (0.115 * delta + leave * 0.67)
-        vista.style.transform =
-          'translate3d(' +
-          -dir * delta * strength * (wide ? 3 : 1) +
-          '%,0,0) scale(' +
-          (1.082 + depth) +
-          ')'
-        canopy.style.transform =
-          'translate3d(' +
-          dir * strength * delta * 4 +
-          '%,' +
-          -strength * (Math.max(0, delta) * 7 + leave * 27) +
-          '%,0) scale(' +
-          (1.065 + strength * (Math.max(0, delta) * 0.27 + leave * 0.68)) +
-          ')'
-        glow.style.opacity =
-          reduced || lightweight ? 0 : Math.max(leave, 1 - arrive) * 0.25
+            : `translate3d(${-z * dir * 12}vw,${-z * 14}vh,${z * 370}px) rotateY(${dir * z * 21}deg)`
+        }
+        if (!plate) return
+        plate.style.opacity = reduced ? view.opacity : paintingOpacity(id, time)
+        // Keep the edge of each painting outside the viewport even when the
+        // camera looks down. The canopy is anchored to the upper edge.
+        const pan = Math.sign(x) * Math.min(Math.abs(x), 1.8 + zoom * 46)
+        const tilt = Math.max(-1.5 - zoom * 38, y)
+        vista.style.transform = move(pan, tilt, 1.04 + zoom, roll)
+        // A fixed Baraat procession, with the road and bunting still drifting.
+        const breeze = reduced ? 0 : 2 * Math.max(-1, Math.min(delta * 3, 1))
+        canopy.style.transform = move(
+          1.2 * pan + dir * breeze,
+          -Math.abs(y) * 0.76 - Math.abs(breeze) - Math.abs(roll) * 2,
+          1.08 + zoom * 1.4,
+          roll,
+        )
+        if (coast)
+          coast.style.transform = move(
+            pan * 0.38 - breeze,
+            tilt * 0.4,
+            1.1 + zoom * 0.48,
+          )
       },
     )
   }
   measure()
   return { update, measure }
+}
+
+// Portrait layouts don't draw the desktop shoreline. Re-evaluate on rotation.
+function pendingImages(plate) {
+  if (!plate) return []
+  const wide = matchMedia('(min-aspect-ratio: 1.08/1)').matches
+  return [...plate.querySelectorAll('img[data-src]:not([src])')].filter(
+    (img) => wide || !img.closest('.coast'),
+  )
 }
 
 function loadArtwork(images) {
@@ -179,6 +164,6 @@ function loadArtwork(images) {
 }
 
 export function preloadChapter(id) {
-  const plate = document.querySelector('[data-plate="' + id + '"]')
-  if (plate) loadArtwork(plate.querySelectorAll('img[data-src]'))
+  const plate = q('[data-plate="' + id + '"]')
+  loadArtwork(pendingImages(plate))
 }

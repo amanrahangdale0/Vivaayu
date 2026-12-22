@@ -16,6 +16,7 @@ import '@fontsource/noto-serif-devanagari/devanagari-500.css'
 import 'lenis/dist/lenis.css'
 import './styles.css'
 import './journey.css'
+import './scenery.css'
 
 function Lotus() {
   return (

@@ -4,4 +4,5 @@ Background piano track supplied by the family.
 
 Family photographs and the Hand in hand, Bijora & Haldi, Sangeet and Baraat illustrations were supplied by the family.
 The lake, valley, Mandap Pujan, wedding and white fantails were created with OpenAI ImageGen.
+OpenAI ImageGen also created the haveli, marigold garden, twilight lake, street and cloud scenery.
 Fonts distributed under the SIL Open Font License. See licenses/.

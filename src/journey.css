@@ -15,8 +15,7 @@
 .landscape .plates,
 .plate,
 .vista,
-.canopy,
-.glow {
+.canopy {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -37,7 +36,7 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 .vista {
   mask-image: linear-gradient(transparent 5%, black 36%);
@@ -45,9 +44,6 @@
 .canopy {
   transform-origin: 50% 0;
   mask-image: linear-gradient(black 21%, transparent 40%);
-}
-.glow {
-  background: radial-gradient(ellipse at center, #ffffeef7 2%, transparent 72%);
 }
 .simple {
   position: absolute;
@@ -82,8 +78,13 @@
   pointer-events: none;
 }
 .stop {
-  height: 120svh;
+  height: calc(var(--distance) * 11svh);
   pointer-events: none;
+}
+@media (max-width: 720px) {
+  .stop {
+    height: calc(var(--distance) * 10svh);
+  }
 }
 .stop:last-child {
   height: 100dvh;
@@ -325,7 +326,9 @@
 @media (min-aspect-ratio: 62/100) and (max-aspect-ratio: 1.079/1) {
   .vista img,
   .canopy img {
-    width: min(100%, 62svh);
+    width: min(100%, 56.28svh);
+    top: auto;
+    bottom: 0;
     left: 50%;
     translate: -50% 0;
     mask-image: linear-gradient(
@@ -334,6 +337,10 @@
       black 12% 88%,
       transparent 100%
     );
+  }
+  .canopy img {
+    top: 0;
+    bottom: auto;
   }
   .show-venue .letter {
     top: 34%;
