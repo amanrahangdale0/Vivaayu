@@ -11,7 +11,7 @@ test('Every local invitation asset exists', () => {
   const paths = [
     ...w.photos.flatMap((p) => [p.src, p.small]),
     ...scenes.map((e) => e.image),
-    w.music.split('?')[0],
+    w.backgroundMusic.split('?')[0],
     '/art/fantails.webp',
     ...Object.values(w.effects),
     '/art/lake-wide.webp',

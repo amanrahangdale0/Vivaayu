@@ -7,7 +7,7 @@ export const wedding = {
   venue: 'Dream Garden Lawn',
   address: 'Gondia Road, Tiroda, Maharashtra',
   map: 'https://share.google/d6PWaJDFVp5wTpKTg',
-  music: '/audio/piano-theme.mp3?v=main-agar-kahoon',
+  backgroundMusic: '/audio/piano-theme.mp3?v=dac83601a737',
   effects: {
     chime: '/sfx/breeze-chime.mp3',
     whoosh: '/sfx/petal-whoosh.mp3',

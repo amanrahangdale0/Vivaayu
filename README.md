@@ -33,7 +33,7 @@ The programme follows the Rahangdale family card. The earlier ceremonies show da
 - **src/components/Story.jsx** contains the family introduction. Edit the promise, invitation text and farewell in **src/components/Details.jsx**.
 - **public/photos/** holds two sizes of each photograph. For example, together.webp opens full size and together-sm.webp is shown in the wheel. The position field controls the frame crop.
 - **public/art/** holds the two swan lake backgrounds, the valley, the pair of flying pigeons, and the six full-screen illustrations. The pigeon file is transparent with one pose per half. Keep that arrangement when replacing the file.
-- **public/audio/piano-theme.mp3** is a 73-second looping piano arrangement of *Main Agar Kahoon*. To change it, replace the MP3 and update the version in wedding.music. The four short synthesized effects live in **public/sfx/**.
+- **public/audio/piano-theme.mp3** plays on a loop as the background track. If you replace the file, update the version in wedding.backgroundMusic. The four short sound effects live in **public/sfx/**.
 - **src/director.js** connects scroll position to the painted scenes, foreground flowers, titles and camera movement. **src/world.js** draws the Three.js birds, petals, lights, beads and bells. **src/components/Landscape.jsx** manages the scroll and lightweight fallback. Turn on reduced motion in your device settings for still scenes. **src/styles.css** and **src/journey.css** control the layout.
 
 File paths in the configuration start with / and omit public. Keep the spelling and capitalization exact.
@@ -50,6 +50,6 @@ Rebuild after changing content or assets. The ZIP includes a ready-to-serve **di
 
 ## Credits
 
-The piano cover of *Main Agar Kahoon* from *Om Shanti Om* was arranged for this invitation. Music by Vishal–Shekhar. The arrangement draws on [Jarzee’s melody reference](https://jarzee.in/piano-notes/om-shanti-om/main-agar-kahoon) and [ChordZone’s harmony reference](https://www.chordzone.org/2020/07/main-agar-kahoon-om-shanti-om-chords-for-guitar-and-piano.html). It uses [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) samples by Alexander Holm under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The samples were resampled, sequenced, mixed with room echoes and encoded as MP3. No film recording is included.
+The background piano track was supplied by the family.
 
 The family supplied the six photographs and four illustrations. See **ARTWORK.md** for details of the additional artwork. Font and software acknowledgements are in **public/licenses/**.

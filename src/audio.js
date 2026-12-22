@@ -45,7 +45,7 @@ export function unlock() {
       console.warn(e)
     }
   })
-  decode(wedding.music)
+  decode(wedding.backgroundMusic)
     .then((buffer) => {
       loop = play(buffer, bed, true)
       bed.gain.linearRampToValueAtTime(0.45, ctx.currentTime + 2.4)
