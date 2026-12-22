@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { scenes } from '../data/weddingConfig'
-import { createDirector } from '../director'
+import { createDirector, preloadChapter } from '../director'
 import Lenis from 'lenis'
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -60,14 +60,24 @@ function finishPassage(lenis, motion) {
       window.removeEventListener(name, fn)
   }
 }
+function prefersLightweightRendering() {
+  return Boolean(
+    navigator.connection?.saveData ||
+    (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) ||
+    (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4),
+  )
+}
+
 export function useMotion(open) {
   const [reduced, set] = useState(
     matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
-  const motion = useRef({ travel: 0, flight: 0, wind: 0 })
+  const [lightweight] = useState(prefersLightweightRendering)
+  const motion = useRef({ travel: 0, flight: 0, wind: 0, lightweight })
   const scroller = useRef(),
     wasOpen = useRef(false)
   const go = (id) => {
+    preloadChapter(id)
     const el = document.getElementById(id)
     if (scroller.current)
       scroller.current.scrollTo(el, {
@@ -98,8 +108,11 @@ export function useMotion(open) {
       ScrollTrigger.create({
         start: 0,
         end: 'max',
-        onUpdate: scene,
-        onRefresh: scene,
+        onUpdate: scene.update,
+        onRefresh: () => {
+          scene.measure()
+          scene.update()
+        },
       })
       if (!reduced) {
         gsap.to('.invite', {
@@ -140,7 +153,7 @@ export function useMotion(open) {
           },
         )
       }
-      scene()
+      scene.update()
     })
     const detach = lenis && finishPassage(lenis, motion)
     const observer = new ResizeObserver(() => ScrollTrigger.refresh())
@@ -168,14 +181,16 @@ export function Landscape({ motion, open, reduced }) {
   const canvas = useRef()
   const [flat, setFlat] = useState(true)
   useEffect(() => {
-    if (reduced || navigator.connection?.saveData) {
+    if (!open || reduced || motion.current.lightweight) {
       setFlat(true)
       return
     }
     let gone = false,
       stop
     const fallback = () => {
-      if (!gone) setFlat(true)
+      if (gone) return
+      motion.current.lightweight = true
+      setFlat(true)
     }
     const id = setTimeout(() => {
       import('../world')
@@ -185,13 +200,13 @@ export function Landscape({ motion, open, reduced }) {
           setFlat(false)
         })
         .catch(fallback)
-    }, 250)
+    }, 500)
     return () => {
       gone = true
       clearTimeout(id)
       stop?.()
     }
-  }, [reduced])
+  }, [open, reduced, motion])
   return (
     <div className={'landscape' + (flat ? ' flat' : '')} aria-hidden="true">
       <div className="lake">
@@ -203,7 +218,7 @@ export function Landscape({ motion, open, reduced }) {
           <img fetchPriority="high" src="/art/lake-wide.webp" alt="" />
         </picture>
         <div className="shimmer">
-          {Array.from({ length: 17 }, (_, i) => (
+          {Array.from({ length: flat ? 4 : 8 }, (_, i) => (
             <i
               key={i}
               style={{
@@ -229,7 +244,7 @@ export function Landscape({ motion, open, reduced }) {
       <canvas ref={canvas} />
       {flat &&
         !reduced &&
-        Array.from({ length: 19 }, (_, i) => (
+        Array.from({ length: 7 }, (_, i) => (
           <i
             key={i}
             className="petal"
@@ -259,15 +274,25 @@ function Plates() {
             <div className="vista">
               <img
                 className="painting"
-                src={s.image}
+                data-src={s.image}
                 alt=""
                 fetchPriority="low"
                 decoding="async"
               />
             </div>
             <div className="canopy">
-              <img src={s.image} alt="" fetchPriority="low" decoding="async" />
-              <img src={s.image} alt="" fetchPriority="low" decoding="async" />
+              <img
+                data-src={s.image}
+                alt=""
+                fetchPriority="low"
+                decoding="async"
+              />
+              <img
+                data-src={s.image}
+                alt=""
+                fetchPriority="low"
+                decoding="async"
+              />
             </div>
             <div className="glow" />
           </div>

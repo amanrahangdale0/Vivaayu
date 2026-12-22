@@ -13,7 +13,7 @@ test('Every local invitation asset exists', () => {
     ...scenes.map((e) => e.image),
     w.backgroundMusic.split('?')[0],
     '/art/fantails.webp',
-    ...Object.values(w.effects),
+    w.clickSound,
     '/art/lake-wide.webp',
     '/art/lake-tall.webp',
     '/art/valley.webp',

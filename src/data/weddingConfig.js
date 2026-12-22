@@ -8,12 +8,7 @@ export const wedding = {
   address: 'Gondia Road, Tiroda, Maharashtra',
   map: 'https://www.google.com/maps/place/Dream+Garden,+Khairbodi,+Maharashtra+441911/data=!4m2!3m1!1s0x3a2b051f694e82e9:0xe5f3ff8984ba16ad',
   backgroundMusic: '/audio/piano-theme.mp3?v=dac83601a737',
-  effects: {
-    chime: '/sfx/breeze-chime.mp3',
-    whoosh: '/sfx/petal-whoosh.mp3',
-    flutter: '/sfx/wing-flutter.mp3',
-    tap: '/sfx/button-tap.mp3',
-  },
+  clickSound: '/sfx/button-tap.mp3',
   // small is optional. Position sets the crop within the portrait frame.
   photos: [
     {

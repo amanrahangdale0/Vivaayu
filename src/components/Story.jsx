@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ChevronDown, X, Expand } from 'lucide-react'
 import { wedding as w } from '../data/weddingConfig'
-import { sfx } from '../audio'
+import { playClick } from '../audio'
 const photos = w.photos,
   n = photos.length
 export function Story({ jump }) {
@@ -9,8 +9,8 @@ export function Story({ jump }) {
   const modal = useRef(),
     start = useRef(),
     dragged = useRef(false)
-  const change = (delta) => {
-    sfx('tap')
+  const change = (delta, withSound = true) => {
+    if (withSound) playClick()
     set((i) => (i + delta + n) % n)
   }
   function down(e) {
@@ -32,7 +32,7 @@ export function Story({ jump }) {
     e.currentTarget.style.transform = ''
     if (Math.abs(dx) > 38 && e.type === 'pointerup') {
       dragged.current = true
-      change(dx < 0 ? 1 : -1)
+      change(dx < 0 ? 1 : -1, false)
     }
     start.current = null
   }
@@ -98,7 +98,7 @@ export function Story({ jump }) {
                     return
                   }
                   if (side) return change(side)
-                  sfx('tap')
+                  playClick()
                   modal.current.showModal()
                 }}
               >

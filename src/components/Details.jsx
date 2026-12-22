@@ -1,7 +1,7 @@
 import React from 'react'
 import { MapPin, CalendarPlus, ArrowUp, ChevronDown } from 'lucide-react'
 import { wedding as w, scenes, prettyDate, clock } from '../data/weddingConfig'
-import { sfx } from '../audio'
+import { playClick } from '../audio'
 import { CreatorCredit } from './CreatorCredit'
 function calendar() {
   const start = new Date(w.ceremony)
@@ -47,7 +47,7 @@ function Farewell({ Lotus }) {
           href={w.map}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => sfx('tap')}
+          onClick={playClick}
         >
           <MapPin />
           Open in Maps
@@ -56,7 +56,7 @@ function Farewell({ Lotus }) {
           href={calendar()}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => sfx('tap')}
+          onClick={playClick}
         >
           <CalendarPlus />
           Add to calendar

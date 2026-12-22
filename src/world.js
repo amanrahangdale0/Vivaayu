@@ -151,7 +151,7 @@ export function createWorld(canvas, motion, fallback) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: true,
+    antialias: innerWidth >= 850,
     powerPreference: 'low-power',
   })
   const camera = new T.PerspectiveCamera(48, 1, 0.1, 70)
@@ -207,19 +207,29 @@ export function createWorld(canvas, motion, fallback) {
     last = 0,
     slow = 0,
     frames = 0,
+    previousFrame = 0,
+    lowQuality = false,
+    lastTravel,
     disposed = false
   function resize() {
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(
+      Math.min(
+        window.devicePixelRatio,
+        lowQuality ? 0.9 : innerWidth < 850 ? 1.25 : 1.5,
+      ),
+    )
     renderer.setSize(innerWidth, innerHeight, false)
-    petals.count = innerWidth < 650 ? 76 : 136
+    petals.count = lowQuality ? 30 : innerWidth < 850 ? 56 : 100
+    dots.count = Math.min(petals.count, lowQuality ? 16 : 55)
   }
   function dispose() {
     if (disposed) return
     disposed = true
     cancelAnimationFrame(raf)
     window.removeEventListener('resize', resize)
+    document.removeEventListener('visibilitychange', visibility)
     canvas.removeEventListener('webglcontextlost', lost)
     scene.traverse((m) => {
       m.geometry?.dispose()
@@ -235,17 +245,38 @@ export function createWorld(canvas, motion, fallback) {
     dispose()
     fallback()
   }
+  function visibility() {
+    cancelAnimationFrame(raf)
+    last = previousFrame = 0
+    frames = slow = 0
+    if (!document.hidden) raf = requestAnimationFrame(draw)
+  }
+  document.addEventListener('visibilitychange', visibility)
   window.addEventListener('resize', resize)
   canvas.addEventListener('webglcontextlost', lost)
   resize()
   function draw(now) {
-    const elapsed = now - last
-    last = now
-    if (elapsed < 500 && frames++ > 25 && !document.hidden) {
-      slow = elapsed > 54 ? slow + 1 : Math.max(0, slow - 1)
-      if (slow > 30) return lost()
+    const frameTime = previousFrame ? now - previousFrame : 0
+    previousFrame = now
+    if (frameTime < 500 && frames++ > 18) {
+      slow = frameTime > 36 ? slow + 1 : Math.max(0, slow - 0.5)
+      if (slow > 16) {
+        if (lowQuality) return lost()
+        lowQuality = true
+        frames = slow = 0
+        resize()
+      }
     }
-    if (!atlas && motion.step != null) {
+    const moving = motion.travel !== lastTravel
+    const minFrameTime = moving && !lowQuality ? 0 : 31
+    const elapsed = last ? now - last : 16
+    if (elapsed < minFrameTime && last) {
+      raf = requestAnimationFrame(draw)
+      return
+    }
+    last = now
+    lastTravel = motion.travel
+    if (!atlas && motion.step >= -1.1 && motion.step < 0.6) {
       atlas = new T.TextureLoader().load(
         '/art/fantails.webp',
         () => {

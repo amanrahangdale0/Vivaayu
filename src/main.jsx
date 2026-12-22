@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ChevronDown, Mail, Menu, Volume2, VolumeX, X } from 'lucide-react'
 import { wedding as w, prettyDate, scenes } from './data/weddingConfig'
-import { silence, unlock, sfx } from './audio'
+import { silence, unlock, playClick } from './audio'
 import { Landscape, useMotion } from './components/Landscape'
 import { Story } from './components/Story'
 import { Journey } from './components/Details'
@@ -74,7 +74,7 @@ function App() {
   }, [])
   function jump(id) {
     setMenu(false)
-    sfx('tap')
+    playClick()
     go(id)
   }
   return (
@@ -100,7 +100,7 @@ function App() {
             aria-expanded={menu}
             onClick={() => {
               setMenu(!menu)
-              sfx('tap')
+              playClick()
             }}
           >
             {menu ? <X /> : <Menu />}

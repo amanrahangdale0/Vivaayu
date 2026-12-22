@@ -1,7 +1,7 @@
 import React, { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight, Heart, X } from 'lucide-react'
-import { sfx } from '../audio'
+import { playClick } from '../audio'
 import './creatorCredit.css'
 
 const socialLinks = [
@@ -14,7 +14,7 @@ export function CreatorCredit() {
   const dialog = useRef(null)
 
   function openCredit() {
-    sfx('tap')
+    playClick()
     dialog.current.showModal()
   }
 

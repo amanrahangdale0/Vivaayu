@@ -33,7 +33,7 @@ The programme follows the Rahangdale family card. The earlier ceremonies show da
 - **src/components/Story.jsx** contains the family introduction. Edit the promise, invitation text and farewell in **src/components/Details.jsx**.
 - **public/photos/** holds two sizes of each photograph. For example, together.webp opens full size and together-sm.webp is shown in the wheel. The position field controls the frame crop.
 - **public/art/** holds the two swan lake backgrounds, the valley, the pair of flying pigeons, and the six full-screen illustrations. The pigeon file is transparent with one pose per half. Keep that arrangement when replacing the file.
-- **public/audio/piano-theme.mp3** plays on a loop as the background track. If you replace the file, update the version in wedding.backgroundMusic. The four short sound effects live in **public/sfx/**.
+- **public/audio/piano-theme.mp3** plays on a loop as the background track. If you replace the file, update the version in wedding.backgroundMusic. Buttons use **public/sfx/button-tap.mp3**.
 - **src/director.js** connects scroll position to the painted scenes, foreground flowers, titles and camera movement. **src/world.js** draws the Three.js birds, petals, lights, beads and bells. **src/components/Landscape.jsx** manages the scroll and lightweight fallback. Turn on reduced motion in your device settings for still scenes. **src/styles.css** and **src/journey.css** control the layout.
 
 File paths in the configuration start with / and omit public. Keep the spelling and capitalization exact.
