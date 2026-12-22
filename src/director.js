@@ -87,6 +87,7 @@ export function createDirector(motion, reduced) {
           1 + 0.61 * flight + 0.38 * descent,
         )
     veil.style.opacity = gate * 0.67 * (1 - into) + finish * 0.26
+    simple.classList.toggle('idle', flight <= 0 || flight >= 0.96)
     simple.style.opacity = reduced
       ? into * (1 - ease(6, 10, time))
       : ease(0, 0.22, flight) * (1 - ease(0.75, 0.96, flight))

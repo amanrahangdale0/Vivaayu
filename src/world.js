@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { flapWings, rigWings } from './wingMotion.js'
 
 const pi = Math.PI,
   tau = pi * 2
@@ -22,7 +23,7 @@ function fantail(atlas, index) {
   const geo = new T.PlaneGeometry(1, 0.5, 42, 20)
   const uv = geo.attributes.uv,
     pos = geo.attributes.position
-  const rest = pos.array.slice()
+  const rig = rigWings(pos.array, index)
   for (let k = 0; k < uv.count; k++) {
     uv.setY(k, uv.getY(k) * 0.5 + (index ? 0 : 0.5))
   }
@@ -37,24 +38,7 @@ function fantail(atlas, index) {
     }),
   )
   bird.frustumCulled = false
-  bird.userData.glide = (time, bank) => {
-    const angle = 0.13 * Math.sin(time * 3.8 + index * 2) + bank * 0.1
-    for (let k = 0; k < pos.count; k++) {
-      const x = rest[k * 3],
-        y = rest[k * 3 + 1]
-      const reach = Math.max(0, Math.abs(x) - 0.112)
-      const span = reach * clamp((index ? 0.13 - y : y + 0.136) * 7)
-      const shoulder = clamp(1 - Math.abs(x) * 6)
-      const camber = 0.081 * shoulder * Math.cos(y * 5) - 0.13 * span
-      pos.setXYZ(
-        k,
-        x,
-        y * Math.cos(angle) + span * Math.sin(angle),
-        camber + span * Math.cos(angle) * 0.19 + y * Math.sin(angle),
-      )
-    }
-    pos.needsUpdate = true
-  }
+  bird.userData.glide = (time, bank) => flapWings(pos, rig, index, time, bank)
   return bird
 }
 

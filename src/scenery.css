@@ -20,6 +20,7 @@
   display: none;
 }
 .landscape .idle *,
+.landscape .idle *::before,
 .landscape .idle *::after {
   animation-play-state: paused !important;
 }
@@ -305,14 +306,61 @@
   gap: 1vmin;
   animation: return-flight 24s linear infinite;
 }
+.pigeon {
+  position: relative;
+  aspect-ratio: 2;
+  --left: 37%;
+  --right: 64%;
+  --pose: top;
+  --beat: 0.73s;
+  --phase: -0.22s;
+}
+.pigeon + .pigeon {
+  --left: 39%;
+  --right: 75%;
+  --pose: bottom;
+  --beat: 0.65s;
+  --phase: -0.48s;
+}
+/* Align the inner edges at the shoulders. The centre stays still and
+   the displacement increases towards the outermost feathers. */
+.pigeon span,
+.pigeon::before,
+.pigeon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/art/fantails.webp') center var(--pose) / 100% 200% no-repeat;
+}
+.pigeon span {
+  clip-path: inset(0 calc(100% - var(--right) - 1px) 0 calc(var(--left) - 1px));
+}
+.pigeon::before,
+.pigeon::after {
+  clip-path: inset(0 calc(100% - var(--left)) 0 0);
+  transform-origin: var(--left) 50%;
+  --side: 1;
+  animation: wingbeat var(--beat) var(--phase) ease-in-out infinite;
+}
+.pigeon::after {
+  clip-path: inset(0 0 0 var(--right));
+  transform-origin: var(--right) 50%;
+  --side: -1;
+}
+@keyframes wingbeat {
+  0%,
+  100% {
+    transform: skewY(calc(var(--side) * 6deg));
+  }
+  43% {
+    transform: skewY(calc(var(--side) * -9deg));
+  }
+}
 .return-flight i {
   width: 11vmin;
-  aspect-ratio: 2;
-  background: url('/art/fantails.webp') center top / 100% auto no-repeat;
   animation: glide 3.6s ease-in-out infinite alternate;
 }
 .return-flight i + i {
-  background-position: center bottom;
   margin-top: 2.5vmin;
   width: 8vmin;
   animation-delay: -1.7s;

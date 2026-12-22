@@ -10,17 +10,17 @@ export function unlock() {
     music.loop = true
     music.volume = 0.45
     music.muted = muted
-
-    click = new Audio(wedding.clickSound)
-    click.volume = 0.15
   }
 
-  music.play().catch(() => {})
-  playClick()
+  return music.play()
 }
 
 export function playClick() {
-  if (!click || muted || document.hidden) return
+  if (muted || document.hidden) return
+  if (!click) {
+    click = new Audio(wedding.clickSound)
+    click.volume = 0.15
+  }
   if (click.currentTime > 0) click.currentTime = 0
   click.play().catch(() => {})
 }
@@ -36,7 +36,7 @@ document.addEventListener('visibilitychange', () => {
   if (!music) return
   if (document.hidden) {
     music.pause()
-    click.pause()
+    click?.pause()
   } else {
     music.play().catch(() => {})
   }

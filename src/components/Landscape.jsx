@@ -3,7 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { scenes } from '../data/weddingConfig'
 import { createDirector, preloadChapter } from '../director'
-import { Scenery, Shore } from './Scenery'
+import { Fantails, Scenery, Shore } from './Scenery'
 import Lenis from 'lenis'
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -16,14 +16,13 @@ function prefersLightweightRendering() {
   )
 }
 
-export function useMotion(open) {
+export function useMotion() {
   const [reduced, set] = useState(
     matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [lightweight] = useState(prefersLightweightRendering)
   const motion = useRef({ travel: 0, flight: 0, wind: 0, lightweight })
-  const scroller = useRef(),
-    wasOpen = useRef(false)
+  const scroller = useRef()
   const go = (id) => {
     preloadChapter(id)
     const el = document.getElementById(id)
@@ -47,10 +46,9 @@ export function useMotion(open) {
     return () => mq.removeEventListener('change', handle)
   }, [])
   useLayoutEffect(() => {
-    if (!open) return
     // The motion preference changes chapter heights. Keep the same
     // ceremony in view if a guest switches the preference mid-journey.
-    if (wasOpen.current && motion.current.step >= 0) {
+    if (motion.current.step >= 0) {
       const scene = scenes[Math.round(motion.current.step)]
       document.getElementById(scene.id).scrollIntoView({ behavior: 'instant' })
     }
@@ -117,13 +115,7 @@ export function useMotion(open) {
     })
     const observer = new ResizeObserver(() => ScrollTrigger.refresh())
     observer.observe(document.querySelector('main'))
-    const frame = requestAnimationFrame(() => {
-      ScrollTrigger.refresh()
-      if (!wasOpen.current) {
-        wasOpen.current = true
-        go('story')
-      }
-    })
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
@@ -132,14 +124,14 @@ export function useMotion(open) {
       lenis?.destroy()
       scroller.current = null
     }
-  }, [open, reduced])
+  }, [reduced])
   return { motion, reduced, go }
 }
-export function Landscape({ motion, open, reduced }) {
+export function Landscape({ motion, reduced }) {
   const canvas = useRef()
   const [flat, setFlat] = useState(true)
   useEffect(() => {
-    if (!open || reduced || motion.current.lightweight) {
+    if (reduced || motion.current.lightweight) {
       setFlat(true)
       return
     }
@@ -150,7 +142,9 @@ export function Landscape({ motion, open, reduced }) {
       motion.current.lightweight = true
       setFlat(true)
     }
-    const id = setTimeout(() => {
+    // Keep the 3D renderer out of the cover's initial download.
+    function prepareWorld() {
+      window.removeEventListener('scroll', prepareWorld)
       import('../world')
         .then(({ createWorld }) => {
           if (gone) return
@@ -158,13 +152,15 @@ export function Landscape({ motion, open, reduced }) {
           setFlat(false)
         })
         .catch(fallback)
-    }, 500)
+    }
+    if (scrollY > 0) prepareWorld()
+    else window.addEventListener('scroll', prepareWorld, { passive: true })
     return () => {
       gone = true
-      clearTimeout(id)
+      window.removeEventListener('scroll', prepareWorld)
       stop?.()
     }
-  }, [open, reduced, motion])
+  }, [reduced, motion])
   return (
     <div className={'landscape' + (flat ? ' flat' : '')} aria-hidden="true">
       <div className="lake">
@@ -188,18 +184,13 @@ export function Landscape({ motion, open, reduced }) {
           ))}
         </div>
       </div>
-      {open && (
-        <>
-          <img className="valley" src="/art/valley.webp" alt="" />
-          <div className="veil" />
-          <Plates />
-          {!reduced && <Scenery />}
-          <div className="simple">
-            <i />
-            <i />
-          </div>
-        </>
-      )}
+      <img className="valley" src="/art/valley.webp" alt="" />
+      <div className="veil" />
+      <Plates />
+      {!reduced && <Scenery />}
+      <div className="simple">
+        <Fantails />
+      </div>
       <canvas ref={canvas} />
       {flat &&
         !reduced &&

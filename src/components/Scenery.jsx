@@ -128,6 +128,20 @@ function Passage({ name, children }) {
   )
 }
 
+// The fallback flight and the distant birds share the two original poses.
+export function Fantails() {
+  return (
+    <>
+      <i className="pigeon">
+        <span />
+      </i>
+      <i className="pigeon">
+        <span />
+      </i>
+    </>
+  )
+}
+
 export function Scenery() {
   return (
     <div className="scenery">
@@ -149,8 +163,7 @@ export function Scenery() {
         <div className="evening-light" />
         <div className="drift" />
         <div className="return-flight">
-          <i />
-          <i />
+          <Fantails />
         </div>
         <Water />
       </div>

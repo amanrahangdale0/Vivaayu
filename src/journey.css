@@ -56,12 +56,9 @@
 }
 .simple i {
   width: min(51vw, 43vh);
-  aspect-ratio: 2;
-  background: url('/art/fantails.webp') center top / 100% auto no-repeat;
   filter: drop-shadow(1px 7px 8px #44233e18);
 }
 .simple i + i {
-  background-position: center bottom;
   margin: 23vh 0 0 -9vw;
 }
 .journey {
@@ -251,18 +248,6 @@
 }
 .canopy img + img {
   display: none;
-}
-.story-next {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--wine);
-  margin-top: 12px;
-  padding: 13px 18px;
 }
 #story {
   padding-bottom: 3svh;

@@ -275,45 +275,33 @@ h1 i:after {
 .date:after {
   transform: scaleX(-1);
 }
-.primary {
-  min-height: 52px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 13px 27px;
-  color: #fff9eb;
-  background: linear-gradient(118deg, #a9425e, #86223f);
-  box-shadow:
-    inset 0 0 0 3px #932d4b,
-    inset 0 0 0 4px #f7d29aa3,
-    0 7px 19px #87324d30;
-  border: 1px solid #b07a44;
-  border-radius: 100px;
-  text-decoration: none;
-  font: 600 19px/1.2 var(--serif);
-  letter-spacing: 0.018em;
-  transition:
-    transform 0.23s,
-    box-shadow 0.23s;
+.scroll-cue {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--wine);
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: clamp(10px, 1.35svh, 13px);
+  font-weight: 600;
+  line-height: 1.55;
+  padding-left: 0.24em;
 }
-.enter {
-  padding: clamp(11px, 1.65svh, 19px) clamp(23px, 3.8svh, 42px);
-  font-size: clamp(17px, 2.3svh, 23px);
-  min-height: 48px;
+.scroll-cue svg {
+  margin-left: -0.24em;
+  animation: drift-down 2.3s ease-in-out infinite;
 }
-.primary svg {
-  height: 1.03em;
-  width: 1.03em;
+@keyframes drift-down {
+  50% {
+    transform: translateY(5px);
+  }
 }
 @media (hover: hover) {
-  .primary:hover,
   .round:hover {
     transform: translateY(-3px);
     filter: brightness(1.08);
   }
 }
-.primary:active,
 .round:active {
   transform: scale(0.97);
 }
@@ -366,11 +354,6 @@ h1 i:after {
   }
   .invite {
     top: 34%;
-  }
-  .enter {
-    font-size: 16px;
-    min-height: 40px;
-    padding: 10px 18px;
   }
   .date {
     margin: 0 0 2svh;
@@ -469,11 +452,15 @@ h2 {
   width: var(--width);
   aspect-ratio: 3/4;
   transform-style: preserve-3d;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 .slot {
   position: absolute;
   inset: 0;
-  perspective: 900px;
+  transition:
+    transform 0.78s cubic-bezier(0.22, 0.75, 0.2, 1),
+    opacity 0.48s ease;
 }
 .slot.left {
   transform: translate3d(-78%, 3%, -110px) rotate(-11deg);
@@ -483,6 +470,24 @@ h2 {
 }
 .slot.center {
   transform: translateZ(5px);
+}
+.slot.before,
+.slot.after {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-131%, 12%, -250px) rotate(-18deg);
+}
+.slot.after {
+  transform: translate3d(131%, 12%, -250px) rotate(18deg);
+}
+.enlarge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(7px);
+  touch-action: pan-y pinch-zoom;
+  cursor: zoom-in;
 }
 .print {
   position: relative;
@@ -497,16 +502,9 @@ h2 {
   box-shadow:
     0 12px 28px #42202133,
     0 2px 6px #42202112;
-  touch-action: pan-y;
-  user-select: none;
-  transition: transform 0.18s;
-  animation: develop 0.56s ease-out;
-}
-@keyframes develop {
-  from {
-    opacity: 0.4;
-    transform: rotateY(8deg) scale(0.93);
-  }
+  transform: translateX(var(--drag, 0px));
+  transition: transform 0.18s ease-out;
+  cursor: grab;
 }
 .print img {
   width: 100%;
@@ -524,11 +522,31 @@ h2 {
   bottom: 6%;
   opacity: 0.6;
 }
-.pager {
+.slot:not(.center) .print svg {
+  opacity: 0;
+}
+.photo-progress {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
+  gap: 8px;
+  padding: 13px 0 24px;
+}
+.photo-progress i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wine);
+  opacity: 0.3;
+  transition:
+    opacity 0.45s,
+    transform 0.45s;
+}
+.photo-progress .current {
+  opacity: 1;
+  transform: rotate(45deg) scale(1.32);
+  border-radius: 1px;
+}
+.photo-count {
   margin-top: 14px;
   font-size: 13px;
   letter-spacing: 0.06em;
@@ -557,7 +575,8 @@ dialog img {
   max-width: 96vw;
   max-height: 76dvh;
   object-fit: contain;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 .close {
   position: absolute;
