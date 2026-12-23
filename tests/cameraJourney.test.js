@@ -8,8 +8,36 @@ import {
   shot,
   still,
   stops,
+  glide,
+  travelSeconds,
   paintingOpacity,
 } from '../src/cameraJourney.js'
+
+test('Chapter arrows pace each passage by screen distance, even away from the stop', () => {
+  for (const scale of [0.1, 0.11]) {
+    const times = stops
+      .slice(1)
+      .map((stop, i) => travelSeconds((stop - stops[i]) * scale, 'advance'))
+    assert.ok(times.every((seconds) => seconds > 2.6 && seconds < 3.7))
+    assert.equal(times[3], Math.max(...times))
+  }
+  assert.ok(travelSeconds(0.6, 'advance') > travelSeconds(0.6))
+  assert.ok(travelSeconds(13) <= 3.6)
+})
+
+test('Arrow motion eases at both ends and travels steadily through the middle', () => {
+  assert.equal(glide(0), 0)
+  assert.equal(glide(0.5), 0.5)
+  assert.equal(glide(1), 1)
+  assert.ok(glide(0.01) < 0.0001)
+  for (let i = 1; i <= 1000; i++) {
+    const t = i / 1000
+    const speed = 1000 * (glide(t) - glide(t - 0.001))
+    assert.ok(speed > 0 && speed < 1.34)
+    assert.ok(Math.abs(glide(t) + glide(1 - t) - 1) < 1e-10)
+    if (t > 0.25 && t < 0.75) assert.ok(speed > 1.33)
+  }
+})
 
 test('Each measured chapter lands on a single settled, readable scene', () => {
   const offsets = [1733, 3000, 4096, 5023, 6628, 7640, 8906, 10173]

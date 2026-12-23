@@ -11,6 +11,25 @@ export const passages = {
   clouds: [73.6, 76.4, 79.3, 83.7],
 }
 export const clamp = (x) => Math.max(0, Math.min(1, x))
+
+// The sunset spans almost two screens, while Mandap to Haldi is just over
+// one. Scale arrow timing with distance and keep menu navigation shorter.
+export function travelSeconds(screens, source) {
+  if (source === 'advance') return Math.min(3.85, 1.55 + Math.max(0.9, screens))
+  return Math.min(3.6, 1.35 + 0.62 * Math.log2(1 + screens))
+}
+
+// Ease the speed up and down over the outer quarters. A steady middle
+// keeps the camera from racing through the artwork at the halfway point.
+export function glide(t) {
+  const ramp = 0.25
+  const edge = Math.min(t, 1 - t)
+  const x = edge / ramp
+  const distance = edge < ramp ? ramp * x ** 3 * (1 - x / 2) : edge - ramp / 2
+  const progress = distance / (1 - ramp)
+  return t < 0.5 ? progress : 1 - progress
+}
+
 export function ease(a, b, time) {
   const t = clamp((time - a) / (b - a))
   return t * t * (3 - 2 * t)

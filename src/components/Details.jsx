@@ -144,7 +144,7 @@ export function Journey({ jump, Lotus }) {
                   type="button"
                   className="round advance"
                   aria-label={'Continue to ' + next.title}
-                  onClick={() => jump(next.id)}
+                  onClick={() => jump(next.id, 'advance')}
                 >
                   <ChevronDown />
                 </button>

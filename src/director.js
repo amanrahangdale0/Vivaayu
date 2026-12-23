@@ -23,7 +23,7 @@ export function createDirector(motion, reduced) {
     simple = q('.simple')
   const story = q('#story'),
     journey = q('.journey')
-  const scenery = !reduced && createScenery()
+  const scenery = !reduced && createScenery(loadArtwork)
   const parts = scenes.map(({ id }) => {
     const plate = q('[data-plate="' + id + '"]')
     const moment = q('[data-moment="' + id + '"]')
@@ -159,8 +159,16 @@ function pendingImages(plate) {
 }
 
 function loadArtwork(images) {
+  // The canopy, reflections and painting often use the same WebP. Warm
+  // one copy ahead of the transition, while the layer is still hidden.
+  const queued = new Set()
   for (const image of images) {
-    if (!image.hasAttribute('src')) image.src = image.dataset.src
+    if (image.hasAttribute('src')) continue
+    const src = image.dataset.src
+    image.src = src
+    if (queued.has(src)) continue
+    queued.add(src)
+    image.decode?.().catch(() => {})
   }
 }
 

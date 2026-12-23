@@ -11,7 +11,9 @@ npm.cmd ci
 npm.cmd run dev -- --open
 ```
 
-Scroll straight from the cover to explore the invitation. The first tap or click starts the piano. The sound control mutes music and effects, and the top-left menu jumps to any chapter.
+Scroll straight from the cover to explore the invitation. The piano tries to start on the first scroll, swipe, tap or keypress. If your browser requires a tap for sound, tap anywhere. The music button mutes both the piano and the click effects.
+
+Use the arrows below the illustrations to move one chapter at a time. Longer scenes get a little more time. You can scroll again mid-transition to take over or choose a chapter from the top-left menu.
 
 The six photographs advance every 4.5 seconds while the gallery is in view. Swipe, drag or use the keyboard arrow keys to browse. Hold a photo to pause, or tap the centre photo to open it full size. Reduced motion turns off automatic rotation. Scroll down to follow the white fantails and see the illustrations, or scroll back to return to an earlier scene.
 
