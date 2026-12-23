@@ -3,7 +3,7 @@ import { passages } from './cameraJourney'
 
 // This paused timeline is sampled by ScrollTrigger, never by a timer. Each
 // passage completely covers the swap of the two original illustrations.
-export function createScenery() {
+export function createScenery(loadArtwork) {
   const timeline = gsap.timeline({
     paused: true,
     defaults: { ease: 'sine.inOut' },
@@ -148,7 +148,7 @@ export function createScenery() {
     for (const { el, start, end, images } of layers) {
       el.classList.toggle('idle', time <= start || time >= end)
       if (images.length && start - time < 14 && time - end < 8) {
-        for (const img of images) img.src = img.dataset.src
+        loadArtwork(images)
         images.length = 0
       }
     }

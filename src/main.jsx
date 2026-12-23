@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import { ChevronDown, Menu, Music2, Volume2, VolumeX, X } from 'lucide-react'
 import { wedding as w, prettyDate, scenes } from './data/weddingConfig'
-import { silence, unlock, playClick } from './audio'
+import { connectMusic, playClick } from './audio'
 import { Landscape, useMotion } from './components/Landscape'
 import { Story } from './components/Story'
 import { Journey } from './components/Details'
@@ -53,10 +53,36 @@ const chapters = [
   ['story', 'Our story'],
   ...scenes.map((s) => [s.id, s.menu || s.title]),
 ]
+function SoundControl() {
+  const button = useRef()
+  const [status, setStatus] = useState('idle')
+  useEffect(() => connectMusic(button.current, setStatus), [])
+  const playing = status === 'playing'
+  const muted = status === 'muted'
+  return (
+    <button
+      ref={button}
+      type="button"
+      className="round sound"
+      aria-label={
+        playing
+          ? 'Mute invitation'
+          : muted
+            ? 'Unmute invitation'
+            : 'Play invitation music'
+      }
+      aria-pressed={muted}
+    >
+      {playing ? <Volume2 /> : muted ? <VolumeX /> : <Music2 />}
+      {status === 'blocked' && (
+        <span className="music-hint">Tap for music</span>
+      )}
+    </button>
+  )
+}
+
 function App() {
-  const [started, setStarted] = useState(false),
-    [mute, setMute] = useState(false),
-    [menu, setMenu] = useState(false)
+  const [menu, setMenu] = useState(false)
   const { motion, go, reduced } = useMotion()
   const menuRef = useRef()
   useEffect(() => {
@@ -72,45 +98,15 @@ function App() {
       window.removeEventListener('pointerdown', dismiss)
     }
   }, [])
-  useEffect(() => {
-    if (started) return
-    // A click includes taps and keyboard activations. Scrolling alone stays
-    // silent, and a browser that blocks playback can retry on the next tap.
-    function startMusic() {
-      // Let a second tap mute the piano even while its first notes buffer.
-      setStarted(true)
-      unlock().catch(() => setStarted(false))
-    }
-    window.addEventListener('click', startMusic)
-    return () => window.removeEventListener('click', startMusic)
-  }, [started])
-  function jump(id) {
+  function jump(id, source) {
     setMenu(false)
     playClick()
-    go(id)
+    go(id, source)
   }
   return (
     <>
       <Landscape motion={motion} reduced={reduced} />
-      <button
-        type="button"
-        className="round sound"
-        aria-label={
-          !started
-            ? 'Play invitation music'
-            : mute
-              ? 'Unmute invitation'
-              : 'Mute invitation'
-        }
-        aria-pressed={mute}
-        onClick={() => {
-          if (!started) return
-          silence(!mute)
-          setMute(!mute)
-        }}
-      >
-        {!started ? <Music2 /> : mute ? <VolumeX /> : <Volume2 />}
-      </button>
+      <SoundControl />
       <div className="menu" ref={menuRef}>
         <button
           className="round"
